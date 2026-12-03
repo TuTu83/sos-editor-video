@@ -1,4 +1,4 @@
-const sqlite3 = require('sqlite3').verbose();
+﻿const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const fs = require('fs');
@@ -164,6 +164,8 @@ function initDb() {
             pushAdd('payment_provider',     'TEXT');
             pushAdd('payment_ref',          'TEXT');
             pushAdd('ip_created',           'TEXT');
+            pushAdd('client_code',          'TEXT');
+            pushAdd('devices_json',         'TEXT');
 
             const runNext = (i) => {
                 if (i >= pendingAdds.length) {
@@ -211,7 +213,25 @@ function initDb() {
             'hero_subtitle': 'O editor mais leve e poderoso para Windows, Mac e Linux.',
             'logo_url': '/assets/logo.png',
             'payment_active': 'false',
-            'pix_key': 'TEST-PIX-KEY-123',
+            'billing_enabled': 'false',
+            'trial_days': '10',
+            'retention_days_after_expiry': '30',
+            'plan_monthly_name': 'Mensal',
+            'plan_monthly_price': '4.99',
+            'plan_monthly_active': 'true',
+            'plan_monthly_pix': 'true',
+            'plan_monthly_card': 'true',
+            'plan_semiannual_name': 'Semestral',
+            'plan_semiannual_price': '25.90',
+            'plan_semiannual_active': 'true',
+            'plan_semiannual_pix': 'true',
+            'plan_semiannual_card': 'true',
+            'plan_annual_name': 'Anual',
+            'plan_annual_price': '39.90',
+            'plan_annual_active': 'true',
+            'plan_annual_pix': 'true',
+            'plan_annual_card': 'true',
+            'pix_key': '',
             'contact_email': 'suporte@soseditor.com'
         };
         
@@ -240,9 +260,12 @@ function initDb() {
         // Seed Default Plans
         db.run("INSERT OR IGNORE INTO plans (id, name, price, type, active) VALUES (1, 'Gratuito', 0, 'free', 1)");
         db.run("INSERT OR IGNORE INTO plans (id, name, price, type, active) VALUES (2, 'Mensal', 4.99, 'monthly', 1)");
-        db.run("INSERT OR IGNORE INTO plans (id, name, price, type, active) VALUES (3, 'Vitalício', 199.90, 'lifetime', 1)");
+        db.run("INSERT OR IGNORE INTO plans (id, name, price, type, active) VALUES (3, 'Semestral', 25.90, 'semiannual', 1)");
+        db.run("INSERT OR IGNORE INTO plans (id, name, price, type, active) VALUES (4, 'Anual', 39.90, 'annual', 1)");
         db.run("UPDATE plans SET name = 'Mensal', price = 4.99, type = 'monthly', active = 1 WHERE id = 2 AND (name != 'Mensal' OR ABS(price - 4.99) > 0.0001)");
+        db.run("UPDATE plans SET name = 'Semestral', price = 25.90, type = 'semiannual', active = 1 WHERE id = 3 AND (LOWER(COALESCE(name,'')) LIKE '%vital%' OR ABS(COALESCE(price,0) - 199.9) < 0.01 OR ABS(COALESCE(price,0) - 199.90) < 0.01)");
     });
 }
 
 module.exports = db;
+

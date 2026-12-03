@@ -373,34 +373,34 @@ function SettingsTab({ token }) {
       const annual = plans.find(p => Number(p.id) === 4 || p.type === 'annual' || p.slug === 'annual');
 
       setSettings(prev => {
-  const merged = { ...prev, ...fromAdmin };
-  const rawSemName = String(merged.plan_semiannual_name ?? semiannual?.name ?? '').trim();
-  const rawSemPrice = merged.plan_semiannual_price ?? semiannual?.price ?? '25.90';
-  const parsedSemPrice = Number(String(rawSemPrice).replace(',', '.'));
+        const merged = { ...prev, ...fromAdmin };
+        const rawSemName = String(merged.plan_semiannual_name ?? semiannual?.name ?? '').trim();
+        const rawSemPrice = merged.plan_semiannual_price ?? semiannual?.price ?? '25.90';
+        const parsedSemPrice = Number(String(rawSemPrice).replace(',', '.'));
 
-  const fixedSemName = (!rawSemName || /vital/i.test(rawSemName) || /gratuit/i.test(rawSemName) || /free/i.test(rawSemName))
-    ? 'Semestral'
-    : rawSemName;
+        const fixedSemName = (!rawSemName || /vital/i.test(rawSemName) || /gratuit/i.test(rawSemName) || /free/i.test(rawSemName))
+          ? 'Semestral'
+          : rawSemName;
 
-  const fixedSemPrice = (!Number.isFinite(parsedSemPrice) || parsedSemPrice <= 0 || Math.abs(parsedSemPrice - 199.9) < 0.01)
-    ? '25.90'
-    : parsedSemPrice.toFixed(2);
+        const fixedSemPrice = (!Number.isFinite(parsedSemPrice) || parsedSemPrice <= 0 || Math.abs(parsedSemPrice - 199.9) < 0.01)
+          ? '25.90'
+          : parsedSemPrice.toFixed(2);
 
-  return {
-    ...merged,
-    trial_days: String(merged.trial_days ?? '10'),
-    retention_days_after_expiry: String(merged.retention_days_after_expiry ?? '30'),
-    plan_monthly_id: Number(monthly?.id || merged.plan_monthly_id || 2),
-    plan_monthly_name: String(merged.plan_monthly_name || monthly?.name || 'Mensal'),
-    plan_monthly_price: String(merged.plan_monthly_price ?? monthly?.price ?? '4.99'),
-    plan_semiannual_id: Number(semiannual?.id || merged.plan_semiannual_id || 3),
-    plan_semiannual_name: fixedSemName,
-    plan_semiannual_price: fixedSemPrice,
-    plan_annual_id: Number(annual?.id || merged.plan_annual_id || 4),
-    plan_annual_name: String(merged.plan_annual_name || annual?.name || 'Anual'),
-    plan_annual_price: String(merged.plan_annual_price ?? annual?.price ?? '39.90'),
-  };
-});
+        return {
+          ...merged,
+          trial_days: String(merged.trial_days ?? '10'),
+          retention_days_after_expiry: String(merged.retention_days_after_expiry ?? '30'),
+          plan_monthly_id: Number(monthly?.id || merged.plan_monthly_id || 2),
+          plan_monthly_name: String(merged.plan_monthly_name || monthly?.name || 'Mensal'),
+          plan_monthly_price: String(merged.plan_monthly_price ?? monthly?.price ?? '4.99'),
+          plan_semiannual_id: Number(semiannual?.id || merged.plan_semiannual_id || 3),
+          plan_semiannual_name: fixedSemName,
+          plan_semiannual_price: fixedSemPrice,
+          plan_annual_id: Number(annual?.id || merged.plan_annual_id || 4),
+          plan_annual_name: String(merged.plan_annual_name || annual?.name || 'Anual'),
+          plan_annual_price: String(merged.plan_annual_price ?? annual?.price ?? '39.90'),
+        };
+      });
     } catch { toast('Erro ao carregar configurações', 'err'); }
   };
 
@@ -1809,5 +1809,6 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 

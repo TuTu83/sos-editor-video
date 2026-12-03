@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const jwt = require('jsonwebtoken');
@@ -467,6 +467,34 @@ function buildUserStatus(row, activeGrant) {
     };
 }
 
+
+const crypto = require('crypto');
+const MAX_DEVICES_PER_ID = 3;
+
+function generateAccountCode() {
+    const n1 = crypto.randomInt(1000, 9999);
+    const n2 = crypto.randomInt(1000, 9999);
+    return `SOS-${n1}-${n2}`;
+}
+
+function parseDevicesList(row) {
+    const list = [];
+    if (row && row.devices_json) {
+        try {
+            const parsed = JSON.parse(row.devices_json);
+            if (Array.isArray(parsed)) {
+                for (const d of parsed) {
+                    if (d && !list.includes(String(d))) list.push(String(d));
+                }
+            }
+        } catch (_) {}
+    }
+    if (row && row.device_id && !list.includes(String(row.device_id))) {
+        list.unshift(String(row.device_id));
+    }
+    return list;
+}
+
 const licenseActivateHits = new Map();
 function rateLimitActivateIp(ip, opts) {
     const maxPerHour = 15;
@@ -791,6 +819,7 @@ app.put('/api/admin/plans/:id', authenticateToken, (req, res) => {
         if (name) { sets.push("name = ?"); args.push(name); }
         if (priceRaw != null) { sets.push("price = ?"); args.push(Number(priceRaw)); }
         if (type) { sets.push("type = ?"); args.push(type); }
+        else if (id === 3 && name && /semestral/i.test(name)) { sets.push("type = ?"); args.push('semiannual'); }
         if (active != null) { sets.push("active = ?"); args.push(active); }
         args.push(id);
         db.run(`UPDATE plans SET ${sets.join(', ')} WHERE id = ?`, args, function(err) {
@@ -1239,3 +1268,4 @@ module.exports = app;
 // Railway deployment trigger
 
 // Railway deployment trigger
+
