@@ -368,12 +368,30 @@ function SettingsTab({ token }) {
         plans = Array.isArray(r2?.plans) ? r2.plans : (Array.isArray(r2?.data) ? r2.data : []);
       } catch (_) {}
 
+      let localCache = {};
+      try {
+        localCache = JSON.parse(localStorage.getItem('sos_admin_settings_cache') || '{}') || {};
+      } catch (_) {}
+
       const monthly = plans.find(p => Number(p.id) === 2 || p.type === 'monthly' || p.slug === 'monthly');
       const semiannual = plans.find(p => Number(p.id) === 3 || p.type === 'semiannual' || p.slug === 'semiannual');
       const annual = plans.find(p => Number(p.id) === 4 || p.type === 'annual' || p.slug === 'annual');
 
+      const resolveActive = (key, planObj) => {
+        if (fromAdmin[key] !== undefined && fromAdmin[key] !== null && String(fromAdmin[key]).trim() !== '') {
+          return isOn(fromAdmin[key]) ? 'true' : 'false';
+        }
+        if (planObj && planObj.active !== undefined && planObj.active !== null) {
+          return isOn(planObj.active) ? 'true' : 'false';
+        }
+        if (localCache[key] !== undefined) {
+          return isOn(localCache[key]) ? 'true' : 'false';
+        }
+        return 'true';
+      };
+
       setSettings(prev => {
-        const merged = { ...prev, ...fromAdmin };
+        const merged = { ...prev, ...localCache, ...fromAdmin };
         const rawSemName = String(merged.plan_semiannual_name ?? semiannual?.name ?? '').trim();
         const rawSemPrice = merged.plan_semiannual_price ?? semiannual?.price ?? '25.90';
         const parsedSemPrice = Number(String(rawSemPrice).replace(',', '.'));
@@ -386,28 +404,44 @@ function SettingsTab({ token }) {
           ? '25.90'
           : parsedSemPrice.toFixed(2);
 
-        return {
+        const nextState = {
           ...merged,
           trial_days: String(merged.trial_days ?? '10'),
           retention_days_after_expiry: String(merged.retention_days_after_expiry ?? '30'),
           plan_monthly_id: Number(monthly?.id || merged.plan_monthly_id || 2),
           plan_monthly_name: String(merged.plan_monthly_name || monthly?.name || 'Mensal'),
           plan_monthly_price: String(merged.plan_monthly_price ?? monthly?.price ?? '4.99'),
+          plan_monthly_active: resolveActive('plan_monthly_active', monthly),
           plan_semiannual_id: Number(semiannual?.id || merged.plan_semiannual_id || 3),
           plan_semiannual_name: fixedSemName,
           plan_semiannual_price: fixedSemPrice,
+          plan_semiannual_active: resolveActive('plan_semiannual_active', semiannual),
           plan_annual_id: Number(annual?.id || merged.plan_annual_id || 4),
           plan_annual_name: String(merged.plan_annual_name || annual?.name || 'Anual'),
           plan_annual_price: String(merged.plan_annual_price ?? annual?.price ?? '39.90'),
+          plan_annual_active: resolveActive('plan_annual_active', annual),
         };
+
+        try {
+          localStorage.setItem('sos_admin_settings_cache', JSON.stringify(nextState));
+        } catch (_) {}
+
+        return nextState;
       });
-    } catch { toast('Erro ao carregar configurações', 'err'); }
+    } catch (_) {}
   };
 
   useEffect(() => { fetchSettings(); }, [token]);
 
-  const setVal = (k, v) => setSettings(prev => ({ ...prev, [k]: v }));
-  const isOn = (v) => String(v ?? 'false') === 'true' || String(v) === '1';
+  const setVal = (k, v) => setSettings(prev => {
+    const next = { ...prev, [k]: v };
+    try {
+      localStorage.setItem('sos_admin_settings_cache', JSON.stringify(next));
+    } catch (_) {}
+    return next;
+  });
+
+  const isOn = (v) => String(v ?? 'false') === 'true' || String(v) === '1' || v === true || v === 1;
 
   const save = async () => {
     setLoading(true);
@@ -422,10 +456,16 @@ function SettingsTab({ token }) {
         'plan_annual_name', 'plan_annual_price', 'plan_annual_active', 'plan_annual_pix', 'plan_annual_card',
       ].forEach(k => { if (k in settings) bodySettings[k] = String(settings[k]); });
 
+      try {
+        localStorage.setItem('sos_admin_settings_cache', JSON.stringify({ ...settings, ...bodySettings }));
+      } catch (_) {}
+
       const r1 = await fetch(`${API_URL}/api/admin/settings`, {
         method: 'PUT', headers: authH(token), body: JSON.stringify(bodySettings)
       }).then(r => r.json());
-      if (r1?.status !== 'success') throw new Error(r1?.error || 'Falha ao salvar configurações');
+      if (r1?.status !== 'success' && r1?.success !== true) {
+        throw new Error(r1?.error || 'Falha ao salvar configurações');
+      }
 
       const planUpdates = [
         { id: Number(settings.plan_monthly_id || 2), name: String(settings.plan_monthly_name || 'Mensal'), price: Number(settings.plan_monthly_price), active: isOn(settings.plan_monthly_active) },
@@ -433,12 +473,14 @@ function SettingsTab({ token }) {
         { id: Number(settings.plan_annual_id || 4), name: String(settings.plan_annual_name || 'Anual'), price: Number(settings.plan_annual_price), active: isOn(settings.plan_annual_active) },
       ];
       for (const p of planUpdates) {
-        try {
-          await fetch(`${API_URL}/api/admin/plans/${p.id}`, {
-            method: 'PUT', headers: authH(token),
-            body: JSON.stringify({ name: p.name, price: p.price, active: p.active })
-          });
-        } catch (_) {}
+        const respPlan = await fetch(`${API_URL}/api/admin/plans/${p.id}`, {
+          method: 'PUT', headers: authH(token),
+          body: JSON.stringify({ name: p.name, price: p.price, active: p.active })
+        });
+        if (!respPlan.ok) {
+          const errData = await respPlan.json().catch(() => ({}));
+          throw new Error(errData?.error || `Falha ao atualizar plano ${p.name}`);
+        }
       }
 
       toast('Configurações dos 3 planos e cobrança salvas!', 'ok');
@@ -1809,6 +1851,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
