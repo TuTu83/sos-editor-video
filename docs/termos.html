@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Termos de Uso, Assinatura e Pagamento — S.O.S Editor</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #131f38;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: radial-gradient(circle at top, #112240 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 13, 25, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static !important;
+      }
+    }
+
+    .toc {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .toc-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .toc a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.4vw, 34px);
+      line-height: 1.2;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .highlight-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0 24px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    section {
+      padding-top: 8px;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .law-pill {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>S.O.S Editor</span>
+        <span class="brand-badge">Termos Legais (BR)</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="./politica-de-privacidade.html">Política de Privacidade</a>
+        <a href="#regras-acesso">Acesso e Dispositivos</a>
+        <a href="#pagamentos">Pagamentos e Arrependimento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <aside class="toc">
+      <div class="toc-title">Sumário</div>
+      <a href="#aceite">1. Aceite e Escopo</a>
+      <a href="#regras-acesso">2. Conta, ID e Limite de PCs</a>
+      <a href="#pagamentos">3. Planos, PIX e Cartões</a>
+      <a href="#retencao">4. Vencimento e Retenção (30 dias)</a>
+      <a href="#arrependimento">5. Arrependimento (CDC)</a>
+      <a href="#privacidade">6. Dados Pessoais (LGPD)</a>
+      <a href="#responsabilidades">7. Responsabilidades e Foro</a>
+    </aside>
+
+    <article class="content">
+      <div class="hero-tag">Legislação Brasileira · CDC, LGPD e Marco Civil da Internet</div>
+      <h1>Termos de Uso, Assinatura e Pagamento</h1>
+      <div class="meta">
+        Aplicável ao software desktop <strong>S.O.S Editor</strong> e serviços associados · Atualizado em dezembro de 2026.
+      </div>
+
+      <div class="highlight-box">
+        <strong>Resumo essencial para o assinante:</strong> ao contratar um plano, guarde bem o seu identificador de conta (<strong>SOS-XXXX-XXXX</strong>) e o e-mail vinculado. O acesso é válido por até <strong>3 PCs</strong> por ID, conta com período inicial de teste conforme configuração vigente e, após o encerramento da vigência sem renovação, há prazo de retenção temporária de até <strong>30 dias</strong> antes de eventual exclusão automática.
+      </div>
+
+      <section id="aceite">
+        <h2>1. Aceite e Escopo dos Termos</h2>
+        <p>
+          Estes Termos regulam o uso do software <strong>S.O.S Editor</strong>, do período de avaliação e da contratação de planos de licença. Ao selecionar um plano, marcar o aceite dos termos no aplicativo ou utilizar a plataforma, o usuário declara que leu, compreendeu e concorda com estas condições.
+        </p>
+        <p>
+          A relação é regida pelas leis da República Federativa do Brasil, incluindo o <span class="law-pill">Código de Defesa do Consumidor (Lei nº 8.078/1990)</span>, a <span class="law-pill">Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</span> e o <span class="law-pill">Marco Civil da Internet (Lei nº 12.965/2014)</span>.
+        </p>
+      </section>
+
+      <section id="regras-acesso">
+        <h2>2. Conta, Identificador (ID) e Limite de Dispositivos</h2>
+        <ul>
+          <li><strong>Identificação da conta:</strong> cada conta ou registro recebe um identificador próprio (formato <code>SOS-XXXX-XXXX</code>) associado ao e-mail informado. Cabe ao usuário manter o sigilo de suas credenciais e guardar o seu ID com segurança.</li>
+          <li><strong>Limite de até 3 PCs:</strong> cada licença/ID permite vinculação de até <strong>3 (três) computadores/estações</strong> simultâneos ou registrados conforme as regras do sistema, sendo bloqueadas ativações excedentes além do limite autorizado.</li>
+          <li><strong>Uso pessoal e intransferível:</strong> a licença é concedida em caráter não exclusivo e intransferível, sendo vedada a revenda, sublicenciamento ou compartilhamento público de chaves e acessos.</li>
+        </ul>
+      </section>
+
+      <section id="pagamentos">
+        <h2>3. Planos, Formas de Pagamento e Ativação</h2>
+        <p>
+          Os planos disponíveis (como opções mensal, semestral ou anual, conforme exibido no painel ou aplicativo), seus respectivos valores em reais (BRL) e os métodos de pagamento habilitados (<strong>PIX</strong>, <strong>cartão de débito</strong> e/ou <strong>cartão de crédito</strong>) são informados de forma transparente antes da confirmação.
+        </p>
+        <ul>
+          <li><strong>Disponibilidade por plano:</strong> o administrador do sistema pode ativar ou desativar métodos de pagamento específicos em cada plano, bem como atualizar valores ou links de checkout.</li>
+          <li><strong>Confirmação e chave de ativação:</strong> quando a confirmação automática por gateway ou webhook não estiver ativa para o meio utilizado, a liberação da licença depende da confirmação do pagamento e da inserção da chave de ativação válida ou sincronização com o servidor de licenciamento.</li>
+        </ul>
+      </section>
+
+      <section id="retencao">
+        <h2>4. Vencimento, Bloqueio e Retenção de 30 Dias</h2>
+        <p>
+          Encerrado o período de teste ou a vigência do plano contratado sem renovação tempestiva, o acesso aos recursos pagos poderá ser bloqueado até a regularização.
+        </p>
+        <p>
+          Após o vencimento, os vídeos cortados, projetos ou publicações associados poderão permanecer em retenção temporária por até <strong>30 (trinta) dias corridos</strong> antes de eventual exclusão automática, caso não haja renovação. Recomenda-se que o usuário mantenha cópias de segurança locais de seus arquivos importantes.
+        </p>
+      </section>
+
+      <section id="arrependimento">
+        <h2>5. Direito de Arrependimento (CDC)</h2>
+        <p>
+          Nos termos do <span class="law-pill">artigo 49 do Código de Defesa do Consumidor</span>, nas contratações realizadas fora do estabelecimento comercial (como compras online ou à distância), o consumidor tem o direito de desistir da contratação no prazo de até <strong>7 (sete) dias corridos</strong> a contar da data da contratação ou da disponibilização/ativação do acesso, mediante solicitação formal pelos canais de suporte informados.
+        </p>
+      </section>
+
+      <section id="privacidade">
+        <h2>6. Tratamento de Dados Pessoais (LGPD)</h2>
+        <p>
+          Os dados fornecidos ou coletados para operação da licença — incluindo e-mail, nome opcional, identificador da conta (<code>SOS-XXXX-XXXX</code>), identificador técnico de máquina e registros necessários à validação de uso e prevenção a fraudes — são tratados em conformidade com a <span class="law-pill">LGPD (Lei nº 13.709/2018)</span> e com a nossa <a href="./politica-de-privacidade.html" style="color: var(--accent);">Política de Privacidade</a>.
+        </p>
+        <p>
+          O titular pode solicitar confirmação da existência de tratamento, acesso, correção ou esclarecimentos sobre seus dados pelos canais oficiais de atendimento.
+        </p>
+      </section>
+
+      <section id="responsabilidades">
+        <h2>7. Responsabilidades, Atualizações e Foro</h2>
+        <p>
+          O S.O.S Editor pode receber atualizações periódicas para melhorias, correções de segurança e adequação legal. A operação do software depende também de condições técnicas do dispositivo do usuário, codecs/ferramentas locais (como FFmpeg, quando aplicável) e conectividade de rede para validação de licença.
+        </p>
+        <p>
+          Fica eleito o foro da comarca do domicílio do consumidor no Brasil (conforme o CDC) para dirimir quaisquer questões oriundas destes Termos que não forem resolvidas amigavelmente.
+        </p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <span>S.O.S Editor · Termos de Uso e Assinatura</span>
+    <span><a href="./politica-de-privacidade.html" style="color: var(--muted);">Política de Privacidade</a> · <a href="index.html" style="color: var(--muted);">Voltar ao início</a></span>
+  </footer>
+</body>
+</html>

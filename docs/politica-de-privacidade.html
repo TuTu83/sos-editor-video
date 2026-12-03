@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidade (LGPD) — S.O.S Editor</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #131f38;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: radial-gradient(circle at top, #112240 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 13, 25, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static !important;
+      }
+    }
+
+    .toc {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .toc-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .toc a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.4vw, 34px);
+      line-height: 1.2;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .highlight-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0 24px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    section {
+      padding-top: 8px;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .law-pill {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>S.O.S Editor</span>
+        <span class="brand-badge">LGPD · Privacidade</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="termos.html">Termos de Uso</a>
+        <a href="#dados-coletados">Dados Tratados</a>
+        <a href="#direitos-titular">Direitos do Titular</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <aside class="toc">
+      <div class="toc-title">Sumário</div>
+      <a href="#compromisso">1. Compromisso Legal</a>
+      <a href="#dados-coletados">2. Dados Tratados</a>
+      <a href="#finalidades">3. Finalidades do Tratamento</a>
+      <a href="#retencao-seguranca">4. Retenção e Segurança</a>
+      <a href="#direitos-titular">5. Seus Direitos (LGPD)</a>
+      <a href="#contato">6. Contato e Atualizações</a>
+    </aside>
+
+    <article class="content">
+      <div class="hero-tag">Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</div>
+      <h1>Política de Privacidade</h1>
+      <div class="meta">
+        Aplicável ao software desktop <strong>S.O.S Editor</strong> e serviços vinculados · Atualizado em dezembro de 2026.
+      </div>
+
+      <div class="highlight-box">
+        <strong>Transparência direta:</strong> tratamos apenas os dados necessários para identificar sua conta (<strong>SOS-XXXX-XXXX</strong>), gerenciar o limite de até <strong>3 PCs</strong>, validar licenças/períodos de teste e prestar suporte, em conformidade com a <span class="law-pill">LGPD</span> e o <span class="law-pill">Marco Civil da Internet (Lei nº 12.965/2014)</span>.
+      </div>
+
+      <section id="compromisso">
+        <h2>1. Compromisso com a Privacidade</h2>
+        <p>
+          Esta Política de Privacidade explica como o <strong>S.O.S Editor</strong> coleta, utiliza, armazena e protege informações relacionadas ao uso do aplicativo e da contratação de licenças, em observância à <span class="law-pill">Lei nº 13.709/2018 (LGPD)</span> e à <span class="law-pill">Lei nº 12.965/2014 (Marco Civil da Internet)</span>.
+        </p>
+      </section>
+
+      <section id="dados-coletados">
+        <h2>2. Dados Tratados</h2>
+        <ul>
+          <li><strong>Dados de identificação e contato:</strong> endereço de e-mail informado para cadastro/acesso, nome (quando fornecido) e identificador da conta no formato <code>SOS-XXXX-XXXX</code>.</li>
+          <li><strong>Dados técnicos e de licença:</strong> identificador técnico de máquina/dispositivo para controle de ativação (respeitando o limite de até 3 PCs por licença), status de trial/assinatura, datas de validade e registros de validação.</li>
+          <li><strong>Arquivos e projetos locais:</strong> vídeos cortados, projetos e publicações gerados no uso do editor permanecem sob responsabilidade e controle do usuário, sujeitos às regras de retenção temporária de até 30 dias após o vencimento quando aplicável.</li>
+        </ul>
+      </section>
+
+      <section id="finalidades">
+        <h2>3. Finalidades do Tratamento</h2>
+        <p>Os dados são utilizados para:</p>
+        <ul>
+          <li>Vincular licenças e períodos de teste ao usuário e respeitar o limite de dispositivos autorizados;</li>
+          <li>Processar ou confirmar contratações e prevenir fraudes ou uso indevido de chaves;</li>
+          <li>Prestar suporte técnico e atender solicitações relacionadas à conta e ao <strong>ID SOS-XXXX-XXXX</strong>;</li>
+          <li>Cumprir obrigações legais e regulatórias aplicáveis.</li>
+        </ul>
+      </section>
+
+      <section id="retencao-seguranca">
+        <h2>4. Retenção, Segurança e Compartilhamento</h2>
+        <p>
+          Adotamos medidas técnicas e organizacionais compatíveis com a natureza dos dados para proteger contra acessos não autorizados, alterações ou perdas. Não vendemos dados pessoais a terceiros. O compartilhamento ocorre apenas quando necessário para infraestrutura de validação/pagamento ou por obrigação legal/ordem de autoridade competente.
+        </p>
+        <p>
+          Após o vencimento de planos sem renovação, dados ou itens vinculados podem observar o prazo de retenção temporária de até <strong>30 dias</strong> antes de eventual remoção automática, respeitados os prazos legais de guarda.
+        </p>
+      </section>
+
+      <section id="direitos-titular">
+        <h2>5. Direitos do Titular (Art. 18 da LGPD)</h2>
+        <p>
+          Nos termos da LGPD, você pode solicitar confirmação da existência de tratamento, acesso aos dados, correção de dados incompletos/desatualizados, anonimização, bloqueio ou eliminação de dados excessivos ou tratados em desconformidade, bem como informações sobre compartilhamento.
+        </p>
+      </section>
+
+      <section id="contato">
+        <h2>6. Contato e Atualizações desta Política</h2>
+        <p>
+          Para exercer seus direitos sob a LGPD ou esclarecer dúvidas sobre privacidade e licenciamento, utilize os canais oficiais de suporte do <strong>S.O.S Editor</strong> informando seu e-mail e, quando aplicável, seu código <code>SOS-XXXX-XXXX</code>.
+        </p>
+        <p>
+          Esta Política pode ser atualizada periodicamente para refletir melhorias operacionais ou mudanças legislativas. Consulte também os <a href="termos.html" style="color: var(--accent);">Termos de Uso, Assinatura e Pagamento</a>.
+        </p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <span>S.O.S Editor · Política de Privacidade (LGPD)</span>
+    <span><a href="termos.html" style="color: var(--muted);">Termos de Uso</a> · <a href="index.html" style="color: var(--muted);">Voltar ao início</a></span>
+  </footer>
+</body>
+</html>
