@@ -1795,3 +1795,4 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
