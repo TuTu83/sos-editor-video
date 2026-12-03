@@ -327,188 +327,226 @@ function StatsTab({ token }) {
   );
 }
 
-/* ================= SETTINGS (MANUTENÇÃO + PREÇOS + PIX + TRIAL) ================= */
+/* ================= SETTINGS (3 PLANOS + 10 DIAS + PIX/CARTAO + CARENCIA) ================= */
 function SettingsTab({ token }) {
-  const [settings, setSettings] = useState({});
+  const [settings, setSettings] = useState({
+    maintenance_mode: 'false',
+    billing_enabled: 'false',
+    trial_days: '10',
+    retention_days_after_expiry: '30',
+    pix_key: '',
+    plan_monthly_name: 'Mensal',
+    plan_monthly_price: '4.99',
+    plan_monthly_active: 'true',
+    plan_monthly_pix: 'true',
+    plan_monthly_card: 'true',
+    plan_semiannual_name: 'Semestral',
+    plan_semiannual_price: '25.90',
+    plan_semiannual_active: 'true',
+    plan_semiannual_pix: 'true',
+    plan_semiannual_card: 'true',
+    plan_annual_name: 'Anual',
+    plan_annual_price: '39.90',
+    plan_annual_active: 'true',
+    plan_annual_pix: 'true',
+    plan_annual_card: 'true',
+  });
   const [loading, setLoading] = useState(false);
 
   const fetchSettings = async () => {
     try {
-      // (A) settings do Admin (todas as configs, inclusive manutenção/pagamento)
       const r1 = await fetch(`${API_URL}/api/admin/settings`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(r => r.json());
       const fromAdmin = r1?.data || r1?.settings || {};
-      // (B) preços dos plans (mensal = id 2, vitalício = id 3)
-      const r2 = await fetch(`${API_URL}/api/admin/plans`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }).then(r => r.json());
-      const plans = Array.isArray(r2?.plans) ? r2.plans : (Array.isArray(r2?.data) ? r2.data : []);
-      const monthly = plans.find(p => Number(p.id) === 2 || p.type === 'monthly') || { id: 2, price: 4.99 };
-      const lifetime = plans.find(p => Number(p.id) === 3 || p.type === 'lifetime') || { id: 3, price: 199.90 };
 
-      setSettings({
+      let plans = [];
+      try {
+        const r2 = await fetch(`${API_URL}/api/admin/plans`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).then(r => r.json());
+        plans = Array.isArray(r2?.plans) ? r2.plans : (Array.isArray(r2?.data) ? r2.data : []);
+      } catch (_) {}
+
+      const monthly = plans.find(p => Number(p.id) === 2 || p.type === 'monthly' || p.slug === 'monthly');
+      const semiannual = plans.find(p => Number(p.id) === 3 || p.type === 'semiannual' || p.slug === 'semiannual');
+      const annual = plans.find(p => Number(p.id) === 4 || p.type === 'annual' || p.slug === 'annual');
+
+      setSettings(prev => ({
+        ...prev,
         ...fromAdmin,
-        plan_monthly_price: Number(monthly.price || 0),
-        plan_monthly_id: Number(monthly.id || 2),
-        plan_lifetime_price: Number(lifetime.price || 0),
-        plan_lifetime_id: Number(lifetime.id || 3),
-      });
+        trial_days: fromAdmin.trial_days ?? '10',
+        retention_days_after_expiry: fromAdmin.retention_days_after_expiry ?? '30',
+        plan_monthly_id: Number(monthly?.id || fromAdmin.plan_monthly_id || 2),
+        plan_monthly_name: fromAdmin.plan_monthly_name ?? monthly?.name ?? 'Mensal',
+        plan_monthly_price: fromAdmin.plan_monthly_price ?? monthly?.price ?? '4.99',
+        plan_semiannual_id: Number(semiannual?.id || fromAdmin.plan_semiannual_id || 3),
+        plan_semiannual_name: fromAdmin.plan_semiannual_name ?? semiannual?.name ?? 'Semestral',
+        plan_semiannual_price: fromAdmin.plan_semiannual_price ?? semiannual?.price ?? '25.90',
+        plan_annual_id: Number(annual?.id || fromAdmin.plan_annual_id || 4),
+        plan_annual_name: fromAdmin.plan_annual_name ?? annual?.name ?? 'Anual',
+        plan_annual_price: fromAdmin.plan_annual_price ?? annual?.price ?? '39.90',
+      }));
     } catch { toast('Erro ao carregar configurações', 'err'); }
   };
 
   useEffect(() => { fetchSettings(); }, [token]);
 
   const setVal = (k, v) => setSettings(prev => ({ ...prev, [k]: v }));
+  const isOn = (v) => String(v ?? 'false') === 'true' || String(v) === '1';
 
   const save = async () => {
     setLoading(true);
     try {
-      // (1) Salva settings globais (allowedKeys do Worker)
       const bodySettings = {};
       [
-        'site_name','hero_title','hero_subtitle','logo_url','contact_email','maintenance_mode',
-        'payment_active','pix_key','trial_days','free_trial_enabled'
-      ].forEach(k => {
-        if (k in settings) bodySettings[k] = String(settings[k]);
-      });
+        'site_name', 'hero_title', 'hero_subtitle', 'logo_url', 'contact_email',
+        'maintenance_mode', 'billing_enabled', 'payment_active', 'pix_key',
+        'trial_days', 'retention_days_after_expiry',
+        'plan_monthly_name', 'plan_monthly_price', 'plan_monthly_active', 'plan_monthly_pix', 'plan_monthly_card',
+        'plan_semiannual_name', 'plan_semiannual_price', 'plan_semiannual_active', 'plan_semiannual_pix', 'plan_semiannual_card',
+        'plan_annual_name', 'plan_annual_price', 'plan_annual_active', 'plan_annual_pix', 'plan_annual_card',
+      ].forEach(k => { if (k in settings) bodySettings[k] = String(settings[k]); });
+
       const r1 = await fetch(`${API_URL}/api/admin/settings`, {
         method: 'PUT', headers: authH(token), body: JSON.stringify(bodySettings)
       }).then(r => r.json());
-      if (r1?.status !== 'success') throw new Error(r1?.error || 'Falha ao salvar settings');
+      if (r1?.status !== 'success') throw new Error(r1?.error || 'Falha ao salvar configurações');
 
-      // (2) Salva preços dos plans (mensal 2 e vitalício 3)
-      const plans = [
-        { id: settings.plan_monthly_id || 2, price: Number(settings.plan_monthly_price) },
-        { id: settings.plan_lifetime_id || 3, price: Number(settings.plan_lifetime_price) },
+      const planUpdates = [
+        { id: Number(settings.plan_monthly_id || 2), name: String(settings.plan_monthly_name || 'Mensal'), price: Number(settings.plan_monthly_price), active: isOn(settings.plan_monthly_active) },
+        { id: Number(settings.plan_semiannual_id || 3), name: String(settings.plan_semiannual_name || 'Semestral'), price: Number(settings.plan_semiannual_price), active: isOn(settings.plan_semiannual_active) },
+        { id: Number(settings.plan_annual_id || 4), name: String(settings.plan_annual_name || 'Anual'), price: Number(settings.plan_annual_price), active: isOn(settings.plan_annual_active) },
       ];
-      for (const p of plans) {
-        const r2 = await fetch(`${API_URL}/api/admin/plans/${p.id}`, {
-          method: 'PUT', headers: authH(token), body: JSON.stringify({ price: Number(p.price) })
-        }).then(r => r.json());
-        if (r2?.status !== 'success') throw new Error(`Plano ${p.id}: ${r2?.error || 'falha'}`);
+      for (const p of planUpdates) {
+        try {
+          await fetch(`${API_URL}/api/admin/plans/${p.id}`, {
+            method: 'PUT', headers: authH(token),
+            body: JSON.stringify({ name: p.name, price: p.price, active: p.active })
+          });
+        } catch (_) {}
       }
-      toast('Todas as configurações salvas!', 'ok');
+
+      toast('Configurações dos 3 planos e cobrança salvas!', 'ok');
       await fetchSettings();
     } catch (e) { toast('Erro: ' + (e?.message || String(e)), 'err'); }
     finally { setLoading(false); }
   };
 
-  const maintenanceOn = String(settings.maintenance_mode || 'false') === 'true' || String(settings.maintenance_mode) === '1';
-  const paymentOn = String(settings.payment_active || 'true') === 'true' || String(settings.payment_active) === '1';
-  const freeTrialOn = String(settings.free_trial_enabled || 'true') === 'true' || String(settings.free_trial_enabled) === '1';
+  const maintenanceOn = isOn(settings.maintenance_mode);
+  const billingOn = isOn(settings.billing_enabled ?? settings.payment_active);
+
+  const renderPlanCard = (prefix, defaultName, durationLabel, accentClass) => {
+    const active = isOn(settings[`plan_${prefix}_active`]);
+    const pix = isOn(settings[`plan_${prefix}_pix`]);
+    const card = isOn(settings[`plan_${prefix}_card`]);
+    return (
+      <div className="rounded-2xl border border-white/10 bg-black/25 p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className={`text-xs uppercase tracking-widest font-extrabold px-2.5 py-1 rounded-full border ${accentClass}`}>
+            {durationLabel}
+          </span>
+          <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <input type="checkbox" checked={active}
+              onChange={e => setVal(`plan_${prefix}_active`, e.target.checked ? 'true' : 'false')} />
+            <span>Ativo no App</span>
+          </label>
+        </div>
+        <div>
+          <label className="block text-xs text-slate-400 mb-1">Nome do plano</label>
+          <input value={settings[`plan_${prefix}_name`] ?? defaultName}
+            onChange={e => setVal(`plan_${prefix}_name`, e.target.value)}
+            className="w-full bg-black/30 border border-white/10 rounded-xl p-2.5 text-white font-semibold" />
+        </div>
+        <div>
+          <label className="block text-xs text-slate-400 mb-1">Valor (R$)</label>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-400 text-sm">R$</span>
+            <input type="number" step="0.01" min="0"
+              value={settings[`plan_${prefix}_price`] ?? ''}
+              onChange={e => setVal(`plan_${prefix}_price`, e.target.value)}
+              className="flex-1 bg-black/30 border border-white/10 rounded-xl p-2.5 text-white font-bold" />
+          </div>
+          <div className="mt-1 text-xs text-slate-400">{fmtBRL(settings[`plan_${prefix}_price`])} · {durationLabel}</div>
+        </div>
+        <div className="pt-2 border-t border-white/10 flex flex-wrap gap-4">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" checked={pix}
+              onChange={e => setVal(`plan_${prefix}_pix`, e.target.checked ? 'true' : 'false')} />
+            <span>PIX</span>
+          </label>
+          <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" checked={card}
+              onChange={e => setVal(`plan_${prefix}_card`, e.target.checked ? 'true' : 'false')} />
+            <span>Cartão</span>
+          </label>
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-3xl font-extrabold tracking-tight">Configurações Gerais</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight">Configurações de Cobrança & Planos</h2>
         <button onClick={save} disabled={loading}
           className="btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 font-extrabold shadow-lg disabled:opacity-60">
           <Save size={18}/> {loading ? 'Salvando…' : 'Salvar Alterações'}
         </button>
       </div>
-
       <div className="space-y-6">
-        <Card title="⚠️ Modo Manutenção do Site/App" icon={<AlertTriangle size={20} className="text-amber-400"/>}>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="flex-1">
-              <div className="text-sm text-slate-400 mb-1">Quando ativado, site oficial e player podem exibir banner de manutenção.</div>
-              <select
-                value={maintenanceOn ? 'true' : 'false'}
-                onChange={e => setVal('maintenance_mode', e.target.value)}
-                className="w-full sm:w-60 bg-black/30 border border-white/10 rounded-xl p-3 text-white">
-                <option value="false">❌ Desativado</option>
-                <option value="true">🟡 Ativado (manutenção)</option>
+        <Card title="Cobrança & Trial de 10 Dias" icon={<Clock size={20} className="text-sky-400"/>}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Estado da Cobrança no App</label>
+              <select value={billingOn ? 'true' : 'false'}
+                onChange={e => { setVal('billing_enabled', e.target.value); setVal('payment_active', e.target.value); }}
+                className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-semibold">
+                <option value="false">Desativada (sem contagem restritiva / sem bloqueio)</option>
+                <option value="true">Ativada (exibe planos no topo + trial de 10 dias)</option>
               </select>
             </div>
-            <div className={`rounded-xl border px-4 py-3 font-bold text-sm ${maintenanceOn ? 'bg-amber-500/10 border-amber-400/40 text-amber-300' : 'bg-emerald-500/10 border-emerald-400/30 text-emerald-300'}`}>
-              {maintenanceOn ? 'MANUTENÇÃO ATIVA' : 'Site/App operando normalmente'}
-            </div>
-          </div>
-        </Card>
-
-        <Card title="💰 Planos & Preços (autoridade comercial aqui no Admin)" icon={<CreditCard size={20} className="text-fuchsia-400"/>}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label className="block text-sm text-slate-400 mb-1">Plano Mensal (id 2) — preço em R$</label>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400">R$</span>
-                <input type="number" step="0.01" min="0"
-                  value={settings.plan_monthly_price ?? ''}
-                  onChange={e => setVal('plan_monthly_price', e.target.value)}
-                  className="flex-1 bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold" />
-              </div>
-              <div className="mt-1 text-xs text-slate-400">Valor exibido no App após 7 dias de trial expirar. = {fmtBRL(settings.plan_monthly_price)}</div>
-            </div>
-            <div>
-              <label className="block text-sm text-slate-400 mb-1">Plano Único Vitalício (id 3) — preço em R$</label>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400">R$</span>
-                <input type="number" step="0.01" min="0"
-                  value={settings.plan_lifetime_price ?? ''}
-                  onChange={e => setVal('plan_lifetime_price', e.target.value)}
-                  className="flex-1 bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold" />
-              </div>
-              <div className="mt-1 text-xs text-slate-400">Pagamento único → App liberado permanentemente. = {fmtBRL(settings.plan_lifetime_price)}</div>
-            </div>
-          </div>
-        </Card>
-
-        <Card title="💳 Pagamentos (PIX Chave + Modo Produção)" icon={<Zap size={20} className="text-emerald-400"/>}>
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="flex-1">
-                <label className="block text-sm text-slate-400 mb-1">Sistema de Pagamento</label>
-                <select value={paymentOn ? 'true' : 'false'}
-                  onChange={e => setVal('payment_active', e.target.value)}
-                  className="w-full sm:w-72 bg-black/30 border border-white/10 rounded-xl p-3 text-white">
-                  <option value="false">🧪 Desativado (Modo Teste)</option>
-                  <option value="true">✅ Ativado (Produção — cobra de verdade)</option>
-                </select>
-              </div>
-              <div className={`rounded-xl border px-4 py-3 font-bold text-sm ${paymentOn ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-300' : 'bg-slate-500/10 border-slate-400/30 text-slate-300'}`}>
-                {paymentOn ? 'MODO PRODUÇÃO' : 'MODO TESTE (grátis)'}
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm text-slate-400 mb-1">Chave PIX (receber pagamentos)</label>
-              <input value={settings.pix_key || ''}
-                onChange={e => setVal('pix_key', e.target.value)}
-                placeholder="ex: 12345678900 (CPF) ou email@email.com ou chave aleatória"
-                className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white" />
-            </div>
-          </div>
-        </Card>
-
-        <Card title="⏳ Trial (período grátis antes de travar o App)" icon={<Clock size={20} className="text-sky-400"/>}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="block text-sm text-slate-400 mb-1">Duração do trial (dias)</label>
-              <input type="number" min="0" max="365" step="1"
-                value={settings.trial_days ?? ''}
+              <label className="block text-xs text-slate-400 mb-1">Período de Trial quando ativado (dias)</label>
+              <input type="number" min="1" max="365" step="1"
+                value={settings.trial_days ?? '10'}
                 onChange={e => setVal('trial_days', e.target.value)}
                 className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold" />
-              <div className="mt-1 text-xs text-slate-400">Default = 7 dias. Expirou e não tem cupom/pagamento → App trava.</div>
             </div>
             <div>
-              <label className="block text-sm text-slate-400 mb-1">Liberar trial automaticamente?</label>
-              <select value={freeTrialOn ? 'true' : 'false'}
-                onChange={e => setVal('free_trial_enabled', e.target.value)}
-                className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white">
-                <option value="true">✅ Sim (7 dias grátis)</option>
-                <option value="false">❌ Não (exige cupom ou pagamento imediato)</option>
-              </select>
+              <label className="block text-xs text-slate-400 mb-1">Carência após vencimento antes da limpeza (dias)</label>
+              <input type="number" min="1" max="365" step="1"
+                value={settings.retention_days_after_expiry ?? '30'}
+                onChange={e => setVal('retention_days_after_expiry', e.target.value)}
+                className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold" />
             </div>
           </div>
+          <p className="mt-3 text-xs text-slate-400">
+            Quando desativada, o app não trava nem inicia contagem restritiva de 10 dias. Ao ativar, o app mostra os planos ativos no topo, libera o trial de {settings.trial_days || 10} dias e, após vencer, trava o app mantendo os vídeos/publicações por {settings.retention_days_after_expiry || 30} dias antes da exclusão automática.
+          </p>
         </Card>
-
-        <Card title="🎨 Identidade / Contato" icon={<Settings size={20} className="text-indigo-400"/>}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Field label="Nome do Site" value={settings.site_name || ''} onChange={v => setVal('site_name', v)} />
-            <Field label="Título Hero (landing page)" value={settings.hero_title || ''} onChange={v => setVal('hero_title', v)} />
-            <Field label="Subtítulo Hero" value={settings.hero_subtitle || ''} onChange={v => setVal('hero_subtitle', v)} full />
-            <Field label="Logo URL (200x60 PNG transparente)" value={settings.logo_url || ''} onChange={v => setVal('logo_url', v)} />
-            <Field label="Email de contato / Suporte" value={settings.contact_email || ''} onChange={v => setVal('contact_email', v)} />
+        <Card title="3 Planos (Mensal, Semestral e Anual)" icon={<CreditCard size={20} className="text-fuchsia-400"/>}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {renderPlanCard('monthly', 'Mensal', '1 mês', 'bg-sky-500/15 text-sky-300 border-sky-400/30')}
+            {renderPlanCard('semiannual', 'Semestral', '6 meses', 'bg-amber-500/15 text-amber-300 border-amber-400/30')}
+            {renderPlanCard('annual', 'Anual', '12 meses', 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30')}
+          </div>
+          <div className="mt-4">
+            <label className="block text-xs text-slate-400 mb-1">Chave PIX base</label>
+            <input value={settings.pix_key || ''}
+              onChange={e => setVal('pix_key', e.target.value)}
+              placeholder="Informe sua chave PIX"
+              className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white" />
+          </div>
+        </Card>
+        <Card title="Manutenção do Site / App" icon={<AlertTriangle size={20} className="text-amber-400"/>}>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <select value={maintenanceOn ? 'true' : 'false'}
+              onChange={e => setVal('maintenance_mode', e.target.value)}
+              className="w-full sm:w-64 bg-black/30 border border-white/10 rounded-xl p-3 text-white">
+              <option value="false">Desativado</option>
+              <option value="true">Ativado (Manutenção)</option>
+            </select>
           </div>
         </Card>
       </div>
@@ -1046,7 +1084,8 @@ function UsersTab({ token }) {
                     <div className="font-bold text-white truncate max-w-[240px]">
                       {u.email || <span className="text-slate-500 italic">— sem email —</span>}
                     </div>
-                    {u.display_name ? <div className="text-[11px] text-slate-500 truncate max-w-[240px]">nome: {u.display_name}</div> : null}
+                    {u.display_name ? <div className="text-xs text-slate-300 truncate max-w-[240px]">{u.display_name}</div> : <div className="text-[11px] text-slate-500 italic truncate max-w-[240px]">— sem nome —</div>}
+     <div className="text-[11px] font-mono text-sky-300 truncate max-w-[240px]">ID: {u.client_code || ('SOS-' + String(u.id).padStart(4, '0'))} · {Number(u.devices_count ?? 1)}/3 PCs</div>
                   </td>
                   <td className="p-3">
                     {u.device_id
