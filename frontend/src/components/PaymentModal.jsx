@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, Zap, CreditCard, Copy } from 'lucide-react';
+import { generatePixQrDataUrl } from '../utils/pixQr';
 
 export default function PaymentModal({ plan, onClose, config }) {
   const [step, setStep] = useState(1);
@@ -8,25 +9,65 @@ export default function PaymentModal({ plan, onClose, config }) {
   const [coupon, setCoupon] = useState('');
   const [discount, setDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [pixPayload, setPixPayload] = useState('');
+  const [copied, setCopied] = useState(false);
 
-  const finalPrice = Math.max(0, plan.price * (1 - discount / 100)).toFixed(2);
+  const finalPrice = Math.max(0, Number(plan?.price || 0) * (1 - discount / 100)).toFixed(2);
+  const pixKey = String(config?.pix_key || '').trim();
+
+  useEffect(() => {
+    let active = true;
+    if (method !== 'pix' || !pixKey) {
+      setQrDataUrl('');
+      setPixPayload('');
+      return;
+    }
+    generatePixQrDataUrl({
+      pixKey,
+      amount: finalPrice,
+      txid: `SOS${String(plan?.id || 'PLAN')}`,
+    })
+      .then((res) => {
+        if (!active) return;
+        setQrDataUrl(res.qrDataUrl || '');
+        setPixPayload(res.payload || '');
+      })
+      .catch(() => {
+        if (!active) return;
+        setQrDataUrl('');
+        setPixPayload('');
+      });
+    return () => { active = false; };
+  }, [method, pixKey, finalPrice, plan?.id]);
+
+  const copyText = (txt) => {
+    if (!txt) return;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const checkCoupon = () => {
     fetch('/api/check-coupon', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: coupon })
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: coupon })
     })
-    .then(res => res.json())
-    .then(data => {
+      .then(res => res.json())
+      .then(data => {
         if (data.error) {
-            setCouponMsg('Cupom inválido');
-            setDiscount(0);
+          setCouponMsg('Cupom inválido');
+          setDiscount(0);
         } else {
-            setCouponMsg(`Desconto de ${data.discount}% aplicado!`);
-            setDiscount(data.discount);
+          setCouponMsg(`Desconto de ${data.discount}% aplicado!`);
+          setDiscount(data.discount);
         }
-    });
+      })
+      .catch(() => {
+        setCouponMsg('Não foi possível validar o cupom');
+        setDiscount(0);
+      });
   };
 
   const backdropVariants = {
@@ -58,10 +99,9 @@ export default function PaymentModal({ plan, onClose, config }) {
           onClick={(e) => e.stopPropagation()}
           className="bg-dark-card border border-white/10 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl shadow-primary/20"
         >
-          {/* Header */}
           <div className="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
             <h3 className="text-xl font-bold font-display">
-              {plan.price === 0 ? 'Plano Gratuito' : `Checkout - ${plan.name}`}
+              {Number(plan?.price) === 0 ? 'Trial de 10 Dias' : `Checkout - ${plan?.name}`}
             </h3>
             <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 transition-colors">
               <X size={20} />
@@ -69,13 +109,13 @@ export default function PaymentModal({ plan, onClose, config }) {
           </div>
 
           <div className="p-8">
-            {plan.price === 0 ? (
+            {Number(plan?.price) === 0 ? (
               <div className="text-center py-8">
                 <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-green-500 animate-bounce">
                   <Check size={40} />
                 </div>
                 <h2 className="text-2xl font-bold mb-2">Sucesso!</h2>
-                <p className="text-gray-400 mb-8">Seu plano gratuito foi ativado.</p>
+                <p className="text-gray-400 mb-8">Seu acesso de trial foi liberado.</p>
                 <button onClick={onClose} className="btn-primary w-full">Continuar</button>
               </div>
             ) : (
@@ -90,14 +130,15 @@ export default function PaymentModal({ plan, onClose, config }) {
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-gray-400 ml-1">Cupom de Desconto</label>
                       <div className="flex gap-2">
-                        <input 
-                          type="text" 
+                        <input
+                          type="text"
                           value={coupon}
                           onChange={(e) => setCoupon(e.target.value)}
-                          placeholder="DIGITE AQUI" 
+                          placeholder="DIGITE AQUI"
                           className="flex-1 bg-dark border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary/50 transition-colors uppercase"
                         />
-                        <button 
+                        <button
+                          type="button"
                           onClick={checkCoupon}
                           className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-bold transition-colors"
                         >
@@ -114,7 +155,8 @@ export default function PaymentModal({ plan, onClose, config }) {
                     <div className="pt-4 border-t border-white/5">
                       <p className="text-sm font-medium text-gray-400 mb-4 ml-1">Escolha o método de pagamento:</p>
                       <div className="grid gap-3">
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => { setMethod('pix'); setStep(2); }}
                           className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10 hover:border-primary/50 hover:bg-white/10 transition-all group"
                         >
@@ -127,7 +169,8 @@ export default function PaymentModal({ plan, onClose, config }) {
                           <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded">Instantâneo</span>
                         </button>
 
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => { setMethod('card'); setStep(2); }}
                           className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10 hover:border-primary/50 hover:bg-white/10 transition-all group"
                         >
@@ -142,35 +185,74 @@ export default function PaymentModal({ plan, onClose, config }) {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-4">
+                  <div className="text-center py-2">
                     {method === 'pix' ? (
-                      <div className="space-y-6">
-                        <div className="bg-white p-4 rounded-xl w-48 h-48 mx-auto flex items-center justify-center shadow-lg shadow-primary/20">
-                           {/* Placeholder QR Code */}
-                           <div className="w-full h-full bg-black/10 flex items-center justify-center text-black font-bold text-xs">QR CODE AQUI</div>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <p className="text-sm text-gray-400">Ou copie a chave PIX:</p>
-                          <div className="flex items-center gap-2 p-3 bg-dark rounded-lg border border-white/10">
-                            <code className="text-xs text-gray-300 flex-1 truncate font-mono">
-                              {config.pix_key || '00020126360014BR.GOV.BCB.PIX...'}
-                            </code>
-                            <button className="p-2 hover:text-primary transition-colors" title="Copiar">
-                              <Copy size={16} />
-                            </button>
-                          </div>
+                      <div className="space-y-5">
+                        <div className="text-sm text-gray-300">
+                          Plano <strong className="text-white">{plan?.name}</strong> · <strong className="text-white">R$ {finalPrice}</strong>
                         </div>
 
-                        <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg text-yellow-200 text-sm">
+                        <div className="bg-white p-3 rounded-xl w-48 h-48 mx-auto flex items-center justify-center shadow-lg shadow-primary/20">
+                          {qrDataUrl
+                            ? <img src={qrDataUrl} alt="QR Code PIX" className="w-full h-full object-contain" />
+                            : <div className="w-full h-full bg-black/10 flex items-center justify-center text-black font-bold text-xs text-center px-2">
+                                {pixKey ? 'Gerando QR Code...' : 'Chave PIX não configurada'}
+                              </div>
+                          }
+                        </div>
+
+                        <div className="space-y-2 text-left">
+                          <p className="text-xs text-gray-400">Chave PIX:</p>
+                          <div className="flex items-center gap-2 p-2.5 bg-dark rounded-lg border border-white/10">
+                            <code className="text-xs text-gray-200 flex-1 truncate font-mono">
+                              {pixKey || 'Chave PIX não configurada'}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() => copyText(pixKey)}
+                              className="p-1.5 hover:text-primary transition-colors"
+                              title="Copiar chave PIX"
+                            >
+                              <Copy size={15} />
+                            </button>
+                          </div>
+
+                          {pixPayload && (
+                            <>
+                              <p className="text-xs text-gray-400 pt-1">PIX Copia e Cola:</p>
+                              <div className="flex items-center gap-2 p-2.5 bg-dark rounded-lg border border-white/10">
+                                <code className="text-[11px] text-gray-300 flex-1 truncate font-mono">
+                                  {pixPayload}
+                                </code>
+                                <button
+                                  type="button"
+                                  onClick={() => copyText(pixPayload)}
+                                  className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-bold"
+                                >
+                                  {copied ? 'Copiado!' : 'Copiar'}
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg text-yellow-200 text-xs">
                           Após o pagamento, seu plano será ativado automaticamente em até 5 minutos.
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          className="text-xs text-gray-400 hover:text-white underline"
+                        >
+                          Voltar para métodos de pagamento
+                        </button>
                       </div>
                     ) : (
                       <div className="py-10 text-gray-400">
                         <CreditCard size={48} className="mx-auto mb-4 opacity-50" />
                         <p>Integração com cartão em manutenção.</p>
-                        <button onClick={() => setStep(1)} className="mt-4 text-primary hover:underline text-sm">Voltar</button>
+                        <button type="button" onClick={() => setStep(1)} className="mt-4 text-primary hover:underline text-sm">Voltar</button>
                       </div>
                     )}
                   </div>

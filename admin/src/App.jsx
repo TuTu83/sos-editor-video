@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import {
   LayoutDashboard, Settings, Download, CreditCard, LogOut, Save, Activity,
   Ticket, Users, User, Menu, X, Search, Ban, CheckCircle, Clock, Shield, AlertTriangle,
@@ -675,77 +675,170 @@ function DownloadsTab({ token }) {
 /* ================= PLANS (autoridade de preços, tela extra se precisar editar outros campos) ================= */
 function PlansTab({ token }) {
   const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const normalizeThreePlans = (list) => {
+    const arr = Array.isArray(list) ? list : [];
+    const nonFree = arr.filter(p => Number(p?.id) !== 1 && String(p?.type || '').toLowerCase() !== 'free');
+
+    const pickPlan = (matchFn, fallback) => {
+      const found = nonFree.find(matchFn);
+      if (!found) return fallback;
+      const rawName = String(found.name || '').trim();
+      const badName = !rawName || /vital/i.test(rawName) || /gratuit/i.test(rawName) || /free/i.test(rawName);
+      const rawPrice = Number(String(found.price ?? fallback.price).replace(',', '.'));
+      const badPrice = !Number.isFinite(rawPrice) || rawPrice <= 0 || rawPrice === 199.9;
+      return {
+        ...fallback,
+        ...found,
+        id: Number(found.id || fallback.id),
+        name: badName ? fallback.name : rawName,
+        price: badPrice ? fallback.price : Number(rawPrice.toFixed(2)),
+        active: found.active === undefined ? fallback.active : (Number(found.active) === 1 ? 1 : 0),
+      };
+    };
+
+    const monthly = pickPlan(
+      p => Number(p?.id) === 2 || ['monthly', 'mensal'].includes(String(p?.type || p?.slug || '').toLowerCase()),
+      { id: 2, type: 'monthly', name: 'Mensal', price: 4.99, active: 1, durationLabel: '1 mês' }
+    );
+    const semiannual = pickPlan(
+      p => Number(p?.id) === 3 || ['semiannual', 'semestral'].includes(String(p?.type || p?.slug || '').toLowerCase()),
+      { id: 3, type: 'semiannual', name: 'Semestral', price: 25.90, active: 1, durationLabel: '6 meses' }
+    );
+    const annual = pickPlan(
+      p => Number(p?.id) === 4 || ['annual', 'yearly', 'anual'].includes(String(p?.type || p?.slug || '').toLowerCase()),
+      { id: 4, type: 'annual', name: 'Anual', price: 39.90, active: 1, durationLabel: '12 meses' }
+    );
+
+    return [
+      { ...monthly, durationLabel: '1 mês' },
+      { ...semiannual, durationLabel: '6 meses' },
+      { ...annual, durationLabel: '12 meses' },
+    ];
+  };
+
   const fetchPlans = async () => {
+    setLoading(true);
     try {
       const r = await fetch(`${API_URL}/api/admin/plans`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json());
       const list = Array.isArray(r?.plans) ? r.plans : (Array.isArray(r?.data) ? r.data : []);
-      setPlans(list);
-    } catch { toast('Erro ao carregar planos', 'err'); }
+      setPlans(normalizeThreePlans(list));
+    } catch {
+      setPlans(normalizeThreePlans([]));
+      toast('Erro ao carregar planos', 'err');
+    } finally {
+      setLoading(false);
+    }
   };
   useEffect(() => { fetchPlans(); }, [token]);
 
-  const save = async (planId, patch) => {
+  const save = async (plan) => {
     try {
-      const r = await fetch(`${API_URL}/api/admin/plans/${planId}`, {
-        method: 'PUT', headers: authH(token), body: JSON.stringify(patch)
+      const payload = {
+        name: String(plan.name || '').trim(),
+        price: Number(plan.price),
+        active: Number(plan.active ?? 1) === 1,
+      };
+      const r = await fetch(`${API_URL}/api/admin/plans/${plan.id}`, {
+        method: 'PUT', headers: authH(token), body: JSON.stringify(payload)
       }).then(r => r.json());
       if (r?.status === 'success') { toast('Plano atualizado!', 'ok'); fetchPlans(); }
       else throw new Error(r?.error || 'falha');
     } catch (e) { toast('Erro: ' + (e?.message || String(e)), 'err'); }
   };
 
-  const safePlans = Array.isArray(plans) ? plans : [];
+  const displayPlans = plans.length ? plans : normalizeThreePlans([]);
+
   return (
-    <div>
-      <h2 className="text-3xl font-extrabold mb-8 tracking-tight">Planos & Preços (autoridade comercial)</h2>
-      <div className="grid gap-5 md:grid-cols-3">
-        {safePlans.map(p => {
-          const isFree = Number(p.id) === 1 || p.type === 'free';
-          const isMonthly = Number(p.id) === 2 || p.type === 'monthly';
-          const isLifetime = Number(p.id) === 3 || p.type === 'lifetime';
-          const badge = isFree ? { label: 'GRATUITO', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30' }
-            : isMonthly ? { label: 'MENSAL (renova)', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' }
-            : { label: 'VITALÍCIO (Plano Único)', cls: 'bg-fuchsia-500/15 text-fuchsia-200 border-fuchsia-400/30' };
+    <div className="max-w-6xl mx-auto">
+      <div className="text-center mb-8">
+        <h2 className="text-3xl font-extrabold tracking-tight">Planos & Preços (autoridade comercial)</h2>
+        <p className="text-sm text-slate-400 mt-1">
+          Acesso gratuito existe apenas como trial de 10 dias quando a cobrança está ativa. Planos comerciais: Mensal, Semestral e Anual.
+        </p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        {displayPlans.map((p, idx) => {
+          const isMonthly = idx === 0;
+          const isSemiannual = idx === 1;
+          const badge = isMonthly
+            ? { label: 'MENSAL · 1 MÊS', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30', iconCls: 'text-sky-400' }
+            : isSemiannual
+              ? { label: 'SEMESTRAL · 6 MESES', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30', iconCls: 'text-amber-400' }
+              : { label: 'ANUAL · 12 MESES', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30', iconCls: 'text-emerald-400' };
 
           return (
-            <Card key={p.id}
-              icon={<CreditCard size={22} className={isLifetime ? 'text-fuchsia-400' : isMonthly ? 'text-amber-400' : 'text-sky-400'}/>}
-              title={<div className="flex items-center gap-2">
-                <span className="font-bold">{p.name}</span>
-                <span className={`text-[10px] uppercase tracking-widest font-bold px-2 py-1 rounded-full border ${badge.cls}`}>{badge.label}</span>
-              </div>}
-            >
-              <div className="text-4xl font-extrabold mb-4 bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">{fmtBRL(p.price)}</div>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Preço (R$)</label>
-                  <input type="number" step="0.01" min="0" value={p.price ?? 0}
-                    onChange={e => setPlans(prev => prev.map(x => x.id === p.id ? { ...x, price: Number(e.target.value) } : x))}
-                    className="w-full bg-black/30 border border-white/10 rounded-xl p-2.5 text-white font-bold"/>
+            <div key={p.id || idx} className="bg-dark rounded-2xl border border-white/10 p-6 flex flex-col justify-between h-full">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                      <CreditCard size={20} className={badge.iconCls}/>
+                    </div>
+                    <span className="font-bold text-lg text-white truncate">{p.name}</span>
+                  </div>
+                  <span className={`text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-full border shrink-0 ${badge.cls}`}>
+                    {badge.label}
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Status</label>
-                  <select value={Number(p.active ?? 1)}
-                    onChange={e => setPlans(prev => prev.map(x => x.id === p.id ? { ...x, active: parseInt(e.target.value) === 1 ? 1 : 0 } : x))}
-                    className="w-full bg-black/30 border border-white/10 rounded-xl p-2.5 text-white">
-                    <option value={1}>Ativo</option>
-                    <option value={0}>Inativo</option>
-                  </select>
+
+                <div className="text-center py-3 mb-4 rounded-xl bg-black/25 border border-white/5">
+                  <div className="text-4xl font-extrabold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+                    {fmtBRL(p.price)}
+                  </div>
+                  <div className="text-xs text-slate-400 mt-1">{p.durationLabel}</div>
                 </div>
-                <button
-                  onClick={() => save(p.id, { price: Number(p.price), active: Number(p.active ?? 1) === 1 })}
-                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 bg-gradient-to-r from-sky-500 to-indigo-600 font-bold hover:opacity-90">
-                  <Save size={16}/> Salvar
-                </button>
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Nome do Plano</label>
+                    <input
+                      type="text"
+                      value={p.name ?? ''}
+                      onChange={e => setPlans(prev => normalizeThreePlans(prev).map((x, i) => i === idx ? { ...x, name: e.target.value } : x))}
+                      className="w-full bg-black/30 border border-white/10 rounded-xl p-2.5 text-white font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Preço (R$)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={p.price ?? 0}
+                      onChange={e => setPlans(prev => normalizeThreePlans(prev).map((x, i) => i === idx ? { ...x, price: Number(e.target.value) } : x))}
+                      className="w-full bg-black/30 border border-white/10 rounded-xl p-2.5 text-white font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Status</label>
+                    <select
+                      value={Number(p.active ?? 1)}
+                      onChange={e => setPlans(prev => normalizeThreePlans(prev).map((x, i) => i === idx ? { ...x, active: parseInt(e.target.value) === 1 ? 1 : 0 } : x))}
+                      className="w-full bg-black/30 border border-white/10 rounded-xl p-2.5 text-white"
+                    >
+                      <option value={1}>Ativo</option>
+                      <option value={0}>Inativo</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-            </Card>
+
+              <button
+                disabled={loading}
+                onClick={() => save(p)}
+                className="w-full mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 bg-gradient-to-r from-sky-500 to-indigo-600 font-bold hover:opacity-90 disabled:opacity-50"
+              >
+                <Save size={16}/> Salvar
+              </button>
+            </div>
           );
         })}
       </div>
     </div>
   );
 }
-
 /* ================= COUPONS ================= */
 function CouponsTab({ token }) {
   const [rows, setRows] = useState([]);
@@ -1639,3 +1732,66 @@ function buildLicenseFake(u, g) {
 }
 
 export default App;
+
+
+
+function AdminPixQrPreview({ pixKey }) {
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [payload, setPayload] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    if (!String(pixKey || '').trim()) {
+      setQrDataUrl('');
+      setPayload('');
+      return;
+    }
+    generatePixQrDataUrl({ pixKey, txid: 'SOSADMIN' })
+      .then((res) => {
+        if (!active) return;
+        setQrDataUrl(res.qrDataUrl || '');
+        setPayload(res.payload || '');
+      })
+      .catch(() => {
+        if (!active) return;
+        setQrDataUrl('');
+        setPayload('');
+      });
+    return () => { active = false; };
+  }, [pixKey]);
+
+  if (!String(pixKey || '').trim()) {
+    return (
+      <div className="mt-3 text-xs text-slate-500">
+        Digite ou salve uma chave PIX para gerar o QR Code automaticamente.
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 p-4 rounded-2xl bg-black/25 border border-white/10 flex flex-col sm:flex-row items-center gap-4">
+      <div className="bg-white p-2.5 rounded-xl shrink-0">
+        {qrDataUrl
+          ? <img src={qrDataUrl} alt="QR Code PIX" className="w-36 h-36 object-contain" />
+          : <div className="w-36 h-36 flex items-center justify-center text-xs text-slate-700 font-semibold">Gerando QR...</div>
+        }
+      </div>
+      <div className="flex-1 min-w-0 w-full space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">QR Code PIX gerado</div>
+        <div className="text-xs text-slate-400">Chave ativa: <span className="text-white font-mono">{String(pixKey).trim()}</span></div>
+        {payload && (
+          <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl p-2">
+            <code className="text-[11px] text-slate-300 truncate flex-1 font-mono">{payload}</code>
+            <button
+              type="button"
+              onClick={() => { navigator.clipboard?.writeText(payload).catch(() => {}); toast('Pix Copia e Cola copiado!', 'ok'); }}
+              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold shrink-0"
+            >
+              Copiar
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
