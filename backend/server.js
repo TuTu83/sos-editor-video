@@ -169,6 +169,17 @@ app.get('/api/admin/stats', authenticateToken, (req, res) => {
     });
 });
 
+// Get Admin Settings
+app.get('/api/admin/settings', authenticateToken, (req, res) => {
+    if (!db) return res.status(503).json({ error: 'Database unavailable' });
+    db.all("SELECT key, value FROM settings", [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        const settingsObj = {};
+        (rows || []).forEach(r => { settingsObj[r.key] = r.value; });
+        res.json({ status: 'success', data: settingsObj, settings: settingsObj });
+    });
+});
+
 // Update Settings
 app.put('/api/admin/settings', authenticateToken, (req, res) => {
     if (!db) return res.status(503).json({ error: 'Database unavailable' });
@@ -1268,4 +1279,5 @@ module.exports = app;
 // Railway deployment trigger
 
 // Railway deployment trigger
+
 
