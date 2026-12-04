@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Features from './components/Features';
@@ -49,18 +49,27 @@ function App() {
       .catch(err => console.log('Using default config'));
 
     // Fetch Plans
-    fetch(`${API_URL}/api/plans`)
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) setPlans(data);
+        const fallbackPlans = [
+      { id: 1, name: 'Mensal', price: 4.99, type: 'monthly', duration_months: 1, label: 'R$ 4,99 · 1 mês' },
+      { id: 2, name: 'Semestral', price: 25.90, type: 'semiannual', duration_months: 6, label: 'R$ 25,90 · 6 meses' },
+      { id: 3, name: 'Anual', price: 39.90, type: 'annual', duration_months: 12, label: 'R$ 39,90 · 12 meses' }
+    ];
+
+        fetch(`${API_URL}/api/plans`)
+      .then(res => {
+        if (!res.ok) throw new Error('API plans error');
+        return res.json();
       })
-      .catch(err => {
-        // Fallback plans if API fails
-        setPlans([
-            { id: 1, name: 'Iniciante', price: 0, type: 'free' },
-            { id: 2, name: 'Pro Mensal', price: 29.90, type: 'monthly' },
-            { id: 3, name: 'Vitalício', price: 199.90, type: 'lifetime' }
-        ]);
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setPlans(data);
+        } else {
+          setPlans(fallbackPlans);
+        }
+      })
+      .catch(() => {
+        setPlans(fallbackPlans);
+      });
       });
 
     // Fetch Downloads
@@ -135,3 +144,4 @@ function App() {
 }
 
 export default App;
+
