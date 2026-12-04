@@ -22,7 +22,8 @@ const PLAN_META = {
 
 function inferPlanMeta(plan) {
   const type = (plan?.type || '').toLowerCase();
-  const name = (plan?.name || '').toLowerCase();
+  const planName = (plan?.name && String(plan.name).trim()) ? String(plan.name).trim() : (index === 0 ? 'Mensal' : index === 1 ? 'Semestral' : 'Anual');
+  const name = planName.toLowerCase();
   const months = Number(plan?.duration_months || 0);
 
   if (type === 'annual' || type === 'yearly' || months === 12 || name.includes('anual')) {
@@ -129,7 +130,7 @@ function PricingCard({ plan, onSelect, index }) {
             : 'bg-white/10 hover:bg-white/20 text-white'
         }`}
       >
-        Assinar {plan.name}
+        Assinar {planName}
       </button>
     </motion.div>
   );
@@ -145,4 +146,5 @@ function FeatureItem({ text }) {
     </div>
   );
 }
+
 
