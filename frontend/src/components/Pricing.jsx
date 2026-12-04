@@ -21,8 +21,21 @@ const PLAN_META = {
 };
 
 function getPlanName(plan, index) {
-  if (plan && typeof plan.name === 'string' && plan.name.trim()) {
-    return plan.name.trim();
+  const months = Number(plan?.duration_months || 0);
+  const type = String(plan?.type || '').toLowerCase();
+  const rawName = (plan && typeof plan.name === 'string') ? plan.name.trim() : '';
+
+  if (months === 12 || type === 'annual' || type === 'yearly' || rawName.toLowerCase().includes('pro') || rawName.toLowerCase().includes('anual')) {
+    return 'Pro';
+  }
+  if (months === 6 || type === 'semiannual' || type === 'half_yearly' || rawName.toLowerCase().includes('criador') || rawName.toLowerCase().includes('semestral')) {
+    return 'Criador';
+  }
+  if (months === 1 || type === 'monthly' || rawName.toLowerCase().includes('essencial') || rawName.toLowerCase().includes('mensal')) {
+    return 'Essencial';
+  }
+  if (rawName) {
+    return rawName;
   }
   if (index === 0) return 'Essencial';
   if (index === 1) return 'Criador';
@@ -155,4 +168,5 @@ function FeatureItem({ text }) {
     </div>
   );
 }
+
 
