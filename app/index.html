@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>S.O.S Editor - Fluxo de Duas Etapas</title>
+
+<meta http-equiv="Content-Security-Policy"
+content="default-src 'self' file: blob:;
+script-src 'self' blob: 'unsafe-eval' 'unsafe-inline';
+worker-src 'self' blob:;
+child-src 'self' blob:;
+style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+font-src 'self' https://fonts.gstatic.com;
+media-src 'self' file: blob: https://cdn.soseditor.com.br https://api.soseditor.com.br;
+connect-src 'self' file: blob: data: https://fonts.googleapis.com https://fonts.gstatic.com https://huggingface.co https://cdn-lfs.huggingface.co https://api.soseditor.com.br https://cdn.soseditor.com.br;
+img-src 'self' data: blob:;">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Anton&family=Bangers&family=Bebas+Neue&family=Bitter:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;700&family=Comfortaa:wght@700&family=Courgette&family=Creepster&family=Crimson+Text:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@400;700&family=Exo+2:ital,wght@0,400;0,700;1,400;1,700&family=Fredoka:wght@400;700&family=Great+Vibes&family=Inconsolata:wght@400;700&family=Indie+Flower&family=Kaushan+Script&family=Lato:ital,wght@0,400;0,700;1,400;1,700&family=Lobster&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Nunito:ital,wght@0,400;0,700;1,400;1,700&family=Open+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Orbitron:wght@400;700&family=Oswald:wght@400;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&family=Quicksand:wght@400;700&family=Raleway:ital,wght@0,400;0,700;1,400;1,700&family=Righteous&family=Roboto:ital,wght@0,400;0,700;1,400;1,700&family=Russo+One&family=Satisfy&family=Shadows+Into+Light&family=Sniglet:wght@400;800&family=Source+Code+Pro:ital,wght@0,400;0,700;1,400;1,700&family=Titan+One&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&family=Varela+Round&family=Work+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles/main.css" />
+<link rel="stylesheet" href="styles/sos-title.css" />
+<link rel="stylesheet" href="styles/timeline-update.css" />
+<link rel="stylesheet" href="memes/meme-style.css" />
+
+<style id="sosControlsStyles">
+  .sos-top-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+  }
+  .sos-ctrl-btn {
+    background: rgba(30, 41, 59, 0.85);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .sos-ctrl-btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: rgba(226, 232, 240, 0.6);
+    color: #ffffff;
+  }
+  .sos-theme-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .sos-theme-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 195px;
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sos-theme-menu.open {
+    display: flex;
+  }
+  .sos-theme-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #cbd5e1;
+    font-size: 12px;
+    padding: 7px 10px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sos-theme-option:hover {
+    background-color: rgba(148, 163, 184, 0.12);
+    color: #ffffff;
+  }
+  .sos-theme-option.active {
+    background-color: rgba(59, 130, 246, 0.16);
+    color: #60a5fa;
+    font-weight: 600;
+  }
+  #sosUpdateModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+  }
+  #sosUpdateModal.open {
+    display: flex;
+  }
+  .sos-update-box {
+    width: min(440px, 92vw);
+    background: #161b22;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  }
+  .sos-update-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .sos-update-close {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .sos-update-close:hover {
+    color: #ffffff;
+  }
+  .sos-update-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  html[data-theme="carvao-solido"],
+  html[data-theme="carvao-solido"] body {
+    background-color: #0e1116 !important;
+    color: #e6edf3 !important;
+    backdrop-filter: none !important;
+  }
+  html[data-theme="carvao-solido"] .panel,
+  html[data-theme="carvao-solido"] .sidebar,
+  html[data-theme="carvao-solido"] .toolbar,
+  html[data-theme="carvao-solido"] .modal-content,
+  html[data-theme="carvao-solido"] .card,
+  html[data-theme="carvao-solido"] .sos-update-box,
+  html[data-theme="carvao-solido"] .sos-theme-menu {
+    background-color: #161b22 !important;
+    border-color: #262f3d !important;
+    backdrop-filter: none !important;
+  }
+  html[data-theme="carvao-solido"] .sos-ctrl-btn {
+    background-color: #161b22 !important;
+    border-color: #30363d !important;
+    color: #e6edf3 !important;
+  }
+</style>
+
+
+<style id="sos-bigger-action-buttons">
+  #sosTopControls .sos-top-btn,
+  #sosTopControls #themeToggleBtn,
+  #sosTopControls [data-action="update"],
+  #sosTopControls .sos-update-btn,
+  #checkUpdateBtn,
+  #updateBtn,
+  #themeToggleBtn {
+    min-height: 36px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    border-radius: 8px !important;
+  }
+  #sosThemeMenu .sos-theme-option {
+    min-height: 34px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+</style>
+
+<style id="sos-lift-update-theme-buttons">
+  #sosTopControls .sos-top-btn,
+  #sosTopControls #themeToggleBtn,
+  #sosTopControls [data-action="update"],
+  #sosTopControls .sos-update-btn,
+  #checkUpdateBtn,
+  #updateBtn,
+  #themeToggleBtn {
+    transform: translateY(-3px) !important;
+  }
+</style>
+</head>
+
+<body>
+<header>
+  <div class="header-content">
+    <div class="header-left">
+        <h2 class="app-title-sos"><span class="letter-s">S</span><span class="dot">.</span>O<span class="dot">.</span><span class="letter-s">S</span></h2>
+    </div>
+    <div class="header-center">
+        <button id="backBtn" class="nav-btn">⬅️ Voltar</button>
+        <button id="homeBtn" class="nav-btn">🏠 Home</button>
+      </div>
+      <div class="header-right">
+        <div id="clockDisplay" class="clock-display"></div>
+        <button id="minimizeBtn" class="nav-btn" title="Minimizar">_</button>
+        <button id="closeBtn" class="nav-btn" title="Fechar">X</button>
+      </div>
+  </div>
+</header>
+
+<div id="billingTopBar" style="display:none;background:linear-gradient(90deg,#0f172a,#1e1b4b);border-bottom:1px solid rgba(148,163,184,0.22);padding:8px 16px;color:#f8fafc;font-size:12px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <div id="billingTopSummary" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+  <div id="billingTopPlans" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+</div>
+
+
+<main class="main-layout">
+  <!-- Painel Esquerdo: Ferramentas -->
+  <div class="tools-panel">
+    <!-- UNIVERSAL ADD VIDEO BUTTON -->
+    <div id="videoManagementPanel" style="margin-bottom: 15px;">
+        <button id="universalAddBtn" style="width: 100%; margin-bottom: 10px;">Adicionar Vídeo</button>
+        
+        <!-- Hidden Inputs -->
+        <input type="file" id="videoInput" accept="video/*" class="hidden" />
+        <input type="file" id="extraVideoInput" accept="video/*" class="hidden" />
+        
+        <!-- Video List -->
+    <div id="videoList" style="display: flex; flex-direction: column; gap: 5px;"></div>
+        <hr class="compact-hr">
+    </div>
+<div id="publishedVideosSection" style="margin-top: 12px;">
+      <div style="font-size: 12px; font-weight: bold; color: #ddd; margin-bottom: 6px;">🌐 Vídeos Publicados</div>
+      <div id="publishedVideoList" style="display: flex; flex-direction: column; gap: 6px;"></div>
+    </div>
+
+
+    <div id="textStep" class="hidden">
+      <hr>
+      <h3>Estilo do Título <span id="toggleTitleStyle" class="toggle-icon">&gt;</span></h3>
+      <div id="titleStyleContent" class="hidden">
+      <div style="margin-bottom: 10px;">
+          <button id="addTextBtn" style="margin-top: 0; background-color: #444; border: 1px solid #666;">➕ Adicionar Texto</button>
+          <button id="removeTextBtn" style="margin-top: 0; background-color: #ff4444; border: 1px solid #cc0000; margin-left: 10px; color: white; display: none;">🗑️ Remover</button>
+          <span id="textCountLabel" style="font-size: 12px; color: #aaa; margin-left: 10px; display: none;">(1/6)</span>
+      </div>
+      
+      <!-- Lista de Camadas de Texto -->
+      <div id="textLayerList" style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto;">
+          <!-- Items will be injected here via renderer.js -->
+      </div>
+
+      <div class="controls-container">
+        <!-- Grupo 1: Tipografia -->
+        <div class="control-group">
+            <label>Fonte: 
+                <select id="fontSelect">
+                    <option value="Arial">Arial (Padrão)</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Open Sans">Open Sans</option>
+                    <option value="Montserrat">Montserrat</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Raleway">Raleway</option>
+                    <option value="Oswald">Oswald</option>
+                    <option value="Bebas Neue">Bebas Neue</option>
+                    <option value="Anton">Anton</option>
+                    <option value="Alfa Slab One">Alfa Slab One</option>
+                    <option value="Titan One">Titan One</option>
+                    <option value="Creepster">Creepster</option>
+                    <option value="Russo One">Russo One</option>
+                    <option value="Nunito">Nunito</option>
+                    <option value="Quicksand">Quicksand</option>
+                    <option value="Work Sans">Work Sans</option>
+                    <option value="Ubuntu">Ubuntu</option>
+                    <option value="Lora">Lora</option>
+                    <option value="Bitter">Bitter</option>
+                    <option value="Crimson Text">Crimson Text</option>
+                    <option value="Inconsolata">Inconsolata</option>
+                    <option value="Source Code Pro">Source Code Pro</option>
+                    <option value="Merriweather">Merriweather</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Lobster">Lobster</option>
+                    <option value="Pacifico">Pacifico</option>
+                    <option value="Dancing Script">Dancing Script</option>
+                    <option value="Satisfy">Satisfy</option>
+                    <option value="Courgette">Courgette</option>
+                    <option value="Kaushan Script">Kaushan Script</option>
+                    <option value="Great Vibes">Great Vibes</option>
+                    <option value="Shadows Into Light">Shadows Into Light</option>
+                    <option value="Indie Flower">Indie Flower</option>
+                    <option value="Abril Fatface">Abril Fatface</option>
+                    <option value="Bangers">Bangers</option>
+                    <option value="Permanent Marker">Permanent Marker</option>
+                    <option value="Righteous">Righteous</option>
+                    <option value="Fredoka">Fredoka</option>
+                    <option value="Orbitron">Orbitron</option>
+                    <option value="Cinzel">Cinzel</option>
+                    <option value="Exo 2">Exo 2</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Tahoma">Tahoma</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Impact">Impact</option>
+                </select>
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px;">Tamanho: 
+                <div style="display: flex; align-items: center; gap: 2px;">
+                    <button id="fontSizeDecBtn" class="style-btn small-btn" title="Diminuir" style="margin-top: 0; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">-</button>
+                    <input type="number" id="fontSizeInput" value="15" min="10" max="200" style="width: 50px; text-align: center; height: 30px; margin: 0; padding: 0;">
+                    <button id="fontSizeIncBtn" class="style-btn small-btn" title="Aumentar" style="margin-top: 0; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">+</button>
+                </div>
+            </label>
+        </div>
+
+        <!-- Grupo 2: Cores e Opacidade -->
+        <div class="control-group">
+            <div class="color-control">
+                <label>Cor Texto:</label>
+                <div class="input-row">
+                    <input type="color" id="textColorPicker" value="#ffffff">
+                </div>
+            </div>
+            <div class="color-control">
+                <label>Cor Fundo:</label>
+                <div class="input-row">
+                    <input type="color" id="bgColorPicker" value="#000000">
+                    <input type="range" id="bgOpacitySlider" min="0" max="1" step="0.05" value="0.5" title="Opacidade Fundo">
+                </div>
+            </div>
+        </div>
+
+        <!-- Grupo 3: Estilo e Alinhamento -->
+        <div class="control-group toolbar" style="align-items: flex-start; gap: 15px; flex-wrap: wrap;">
+            <!-- Coluna 1: Estilo + Fundo/Emoji -->
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Linha 1: B/I/U -->
+                <div class="btn-group">
+                    <button id="boldBtn" class="style-btn" title="Negrito">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path></svg>
+                    </button>
+                    <button id="italicBtn" class="style-btn" title="Itálico">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"></line><line x1="14" y1="20" x2="5" y2="20"></line><line x1="15" y1="4" x2="9" y2="20"></line></svg>
+                    </button>
+                    <button id="underlineBtn" class="style-btn" title="Sublinhado">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"></path><line x1="4" y1="21" x2="20" y2="21"></line></svg>
+                    </button>
+                </div>
+                <!-- Linha 2: Fundo/Emoji (Embaixo de B/I/U) -->
+                <div class="btn-group">
+                     <button id="bgToggleBtn" class="style-btn active" title="Ativar/Desativar Fundo">Fundo</button>
+                     <button id="emojiBtn" class="style-btn" title="Adicionar Emoji">😀</button>
+                </div>
+            </div>
+
+            <!-- Coluna 2: Alinhamento + Arredondamento -->
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Linha 1: Alinhamento -->
+                <div class="btn-group">
+                    <button id="alignLeftBtn" class="style-btn" title="Alinhar à Esquerda">⬅️</button>
+                    <button id="alignCenterBtn" class="style-btn active" title="Centralizar">⏺️</button>
+                    <button id="alignRightBtn" class="style-btn" title="Alinhar à Direita">➡️</button>
+                </div>
+                <!-- Linha 2: Arredondamento (Embaixo de Alinhamento) -->
+                 <label style="font-size: 12px; display: flex; align-items: center; gap: 5px; height: 35px; margin-top: 5px; margin-left: -21px;"> <!-- Margin left negativo aumentado -->
+                    Arredondamento:
+                    <input type="range" id="bgRoundingSlider" min="0" max="50" step="1" value="0" style="width: 100px;">
+                </label>
+                <!-- Linha 3: Rotação -->
+                 <label style="font-size: 12px; display: flex; align-items: center; gap: 5px; height: 35px; margin-top: 5px; margin-left: -21px;">
+                    Rotação:
+                    <input type="range" id="textRotationSlider" min="-180" max="180" step="1" value="0" style="width: 100px;">
+                </label>
+            </div>
+        </div>
+
+
+      </div>
+      
+      <!-- Emoji Picker Container -->
+      <div id="emojiPicker" class="emoji-picker hidden">
+          <div class="emoji-tabs">
+              <button class="emoji-tab active" data-category="smileys">😀</button>
+              <button class="emoji-tab" data-category="people">👋</button>
+              <button class="emoji-tab" data-category="animals">🐶</button>
+              <button class="emoji-tab" data-category="food">🍔</button>
+              <button class="emoji-tab" data-category="activity">⚽</button>
+              <button class="emoji-tab" data-category="travel">🚗</button>
+              <button class="emoji-tab" data-category="objects">💡</button>
+              <button class="emoji-tab" data-category="symbols">❤️</button>
+              <button class="emoji-tab" data-category="flags">🇧🇷</button>
+          </div>
+          <div id="emojiGrid" class="emoji-grid"></div>
+      </div>
+
+      <div class="text-overlay-info">
+        Arraste o texto e edite como desejar.
+      </div>
+      </div>
+      
+      <hr class="compact-hr">
+      <h3 class="compact-h3">Marca D'água <span id="toggleWatermark" class="toggle-icon">&gt;</span></h3>
+      <div id="watermarkContent" class="controls-row compact-row hidden">
+          <button id="addBlurBtn" class="style-btn" style="width: 100%; justify-content: center; padding: 6px; background-color: #444; border: 1px solid #666;">
+            💧 Remover Marca D'água
+          </button>
+          <p style="font-size: 11px; color: #aaa; margin-top: 5px; text-align: center;">
+            Adicione uma área de desfoque sobre a marca d'água.
+          </p>
+      </div>
+
+      <hr class="compact-hr">
+      <h3 class="compact-h3">Áudio <span id="toggleAudio" class="toggle-icon">&gt;</span></h3>
+      <div id="audioContent" class="controls-row compact-row hidden">
+        <div style="display: flex; align-items: center; gap: 5px; width: 100%;">
+            <button id="muteBtn" class="style-btn compact-btn" title="Mutar áudio original">🔊 Orig</button>
+            <label style="font-size: 11px; display: flex; align-items: center; gap: 2px;">
+                Vol:
+                <input type="range" id="videoVolumeSlider" min="0" max="1" step="0.1" value="1" style="width: 50px;">
+            </label>
+            <div style="flex: 1;"></div>
+            <input type="file" id="audioInput" accept="audio/*" class="hidden">
+            <button id="audioSelectBtn" class="style-btn compact-btn">🎵 Música</button>
+        </div>
+        
+        <div class="audio-control-group" style="width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 5px;">
+          <span id="audioName" style="font-size: 11px; color: #ccc; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 120px;">Sem áudio</span>
+          
+          <label id="audioVolumeContainer" class="hidden" style="font-size: 11px; display: flex; align-items: center; gap: 2px;">
+              Vol Mús:
+              <input type="range" id="audioVolumeSlider" min="0" max="1" step="0.1" value="1" style="width: 50px;">
+          </label>
+        </div>
+
+        <div class="audio-cut-control hidden" id="audioCutControl" style="width: 100%; margin-top: 15px;">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;">
+              <span id="audioStartTimeLabel">Início</span>
+              <span id="audioTotalTimeLabel">Duração Áudio</span>
+              <span id="audioEndTimeLabel">Fim</span>
+          </div>
+          <div class="timeline" style="position: relative; height: 30px;">
+              <input type="range" id="audioStartRange" step="0.1" value="0" style="position: absolute; width: 100%; pointer-events: none; z-index: 2;">
+              <input type="range" id="audioEndRange" step="0.1" value="100" style="position: absolute; width: 100%; pointer-events: none; z-index: 2;">
+              <div id="audioTrack" style="position: absolute; top: 10px; left: 0; right: 0; height: 10px; background: #444; border-radius: 5px;"></div>
+              <div id="audioSelected" style="position: absolute; top: 10px; height: 10px; background: #00c3ff; border-radius: 5px;"></div>
+          </div>
+          <p style="font-size: 11px; color: #aaa; margin-top: 5px;">Arraste os controles para cortar o áudio.</p>
+        </div>
+        
+        <audio id="audioPreview" class="hidden"></audio>
+      </div>
+      
+      <hr class="compact-hr">
+      <h3 class="compact-h3">Legendas <span id="toggleSubtitle" class="toggle-icon">&gt;</span></h3>
+      <div id="subtitleContent" class="controls-row compact-row hidden">
+          <button id="subtitleBtn" class="style-btn" style="width: 100%; justify-content: center; padding: 6px;">
+              Adicionar Legenda
+          </button>
+      </div>
+
+      <hr class="compact-hr">
+      <h3 class="compact-h3">Fade <span id="toggleFade" class="toggle-icon">&gt;</span></h3>
+      <div id="fadeContent" class="controls-row compact-row hidden">
+          <div id="fadeContainer" style="display: flex; flex-direction: column; gap: 10px;">
+              <!-- Dynamic Fade Controls will be injected here -->
+          </div>
+      </div>
+
+      <button id="cutBtn" style="margin-top: 20px; width: 100%;">Aplicar e Salvar Sequência Final</button>
+    </div>
+  </div>
+
+  <!-- Painel Direito: Vídeos -->
+  <div class="preview-panel">
+    <section class="player-area" id="videoWrapper" style="position: relative;">
+      <h3>Vídeo de Visualização</h3>
+      <video id="video" controls></video>
+      <!-- TEXT OVERLAYS WILL BE INJECTED HERE VIA JS -->
+    </section>
+
+    <div class="timeline-container" id="timelineContainer">
+      <h3>Corte de Tempo</h3>
+      <div class="time-info">
+        <span id="startTime">Início</span>
+        <span id="cutDuration" style="color: #00c3ff; font-weight: bold;">Duração: 0.0s</span>
+        <span id="endTime">Fim</span>
+      </div>
+      <div class="timeline">
+        <input type="range" id="startRange" step="0.1" style="z-index: 2;">
+        <input type="range" id="endRange" step="0.1" style="z-index: 2;">
+        <div class="track-bg" style="position: absolute; top: 12px; left: 0; right: 0; height: 6px; background: #444; border-radius: 3px;"></div>
+        <div id="videoSelectedRange" style="position: absolute; top: 12px; height: 6px; background: hsl(194, 100%, 50%); border-radius: 3px; z-index: 1;"></div>
+      </div>
+    </div>
+
+    <!-- Timeline para o Vídeo Adicional (visível apenas quando um extra for escolhido) -->
+    <div id="extraTimelineContainer" class="hidden" style="margin-top: 20px;">
+      <h3>Corte Vídeo Adicional</h3>
+      <div class="time-info">
+          <span id="extraStartTime">Início</span>
+          <span id="extraCutDuration" style="color: #00c3ff; font-weight: bold;">Duração: 0.0s</span>
+          <span id="extraEndTime">Fim</span>
+      </div>
+      <div class="timeline" style="position: relative;">
+          <input type="range" id="extraStartRange" step="0.1" style="z-index: 2; position: absolute; width: 100%;">
+          <input type="range" id="extraEndRange" step="0.1" style="z-index: 2; position: absolute; width: 100%;">
+          <div class="track-bg" style="position: absolute; top: 12px; left: 0; right: 0; height: 6px; background: #444; border-radius: 3px;"></div>
+          <div id="extraVideoSelectedRange" style="position: absolute; top: 12px; height: 6px; background: #00c3ff; border-radius: 3px; z-index: 1; display: none;"></div>
+      </div>
+
+    </div>
+
+    <button id="cutFirstBtn" type="button" style="display: block; width: auto; min-width: 180px; max-width: 240px; margin: 18px auto 0; padding: 10px 22px; border-radius: 8px; font-weight: 700; cursor: pointer;">Cortar vídeo</button>
+
+    <div id="loadingContainer" class="loading-container hidden">
+      <div class="loading-header">
+        <div class="spinner"></div>
+        <span>Processando vídeo...</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBarFill" class="progress-fill"></div>
+      </div>
+      <div id="progressPercent" class="progress-text" style="display: none;"></div>
+    </div>
+
+    <section class="player-area hidden" id="outputArea">
+  <h3>Vídeo Cortado</h3>
+  <video id="outputVideo" controls></video>
+  <div id="outputActionsRow" style="display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-top: 10px !important; width: 100% !important; align-items: stretch !important;">
+        <button id="publishCutBtn" type="button" style="width: 100% !important; height: 42px !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box !important; white-space: nowrap; background-color: #0ea5e9 !important; color: #fff !important; border: none !important; border-radius: 8px !important; font-weight: 600 !important; font-size: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer;">🚀 Publicar</button>
+        <a id="downloadBtn" download="video_final.mp4" style="width: 100% !important; height: 42px !important; margin: 0 !important; padding: 0 !important; display: block !important; text-decoration: none !important; box-sizing: border-box !important;">
+          <button type="button" style="width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box !important; white-space: nowrap; border-radius: 8px !important; font-weight: 600 !important; font-size: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer;">⬇️ Download</button>
+        </a>
+      </div>
+  <div id="publishStatusBox" class="hidden" style="margin-top: 10px; padding: 8px; border-radius: 6px; background: rgba(255,255,255,0.06); font-size: 12px; word-break: break-all;"></div>
+</section>
+  </div>
+
+  <style>
+  #textConfirmModal.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 18, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  #textConfirmModal.modal.hidden {
+    display: none;
+  }
+  #textConfirmModal .sos-cut-modal-card {
+    width: min(360px, 90vw);
+    padding: 22px 24px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #172033 0%, #0f1624 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    color: #f8fafc;
+  }
+  #textConfirmModal .sos-cut-modal-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  #textConfirmModal .sos-cut-modal-card h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  #textConfirmModal .sos-cut-modal-sub {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+  #textConfirmModal .sos-cut-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  #textConfirmModal #modalYes {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  #textConfirmModal #modalYes:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  #textConfirmModal #modalNo {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.12s ease;
+  }
+  #textConfirmModal #modalNo:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+  }
+</style>
+<div id="textConfirmModal" class="modal hidden">
+  <div class="modal-content sos-cut-modal-card">
+    <span class="sos-cut-modal-badge">SOS Editor</span>
+    <h2>Cortar vídeo?</h2>
+    <p class="sos-cut-modal-sub">Confirmar o corte com o intervalo selecionado.</p>
+    <div class="modal-actions sos-cut-modal-actions">
+      <button id="modalYes" type="button">Sim</button>
+      <button id="modalNo" type="button">Não</button>
+    </div>
+  </div>
+</div>
+
+  <div id="messageModal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="messageModalText" style="font-size: 16px; font-weight: normal;"></h2>
+      <div class="modal-actions">
+        <button id="messageModalOk" class="style-btn" style="min-width: 80px;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminPanel" class="modal hidden">
+    <div class="modal-content">
+      <h2>Área Administrativa</h2>
+      <pre id="adminLicenseDebug" style="max-height: 300px; overflow: auto; font-size: 11px;"></pre>
+      <div class="modal-actions">
+        <button id="adminCloseBtn">Fechar</button>
+      </div>
+      <p style="font-size: 11px; color: #aaa; margin-top: 10px;">
+        Atalho: Ctrl + Shift + A para abrir/fechar esta área.
+      </p>
+    </div>
+  </div>
+</main>
+<script src="memes/meme-ui.js"></script>
+<script src="memes/meme-controller.js"></script>
+<script src="renderer.js"></script>
+<script src="modules/adjustments.js"></script>
+<script src="lib/vosk/vosk.js"></script>
+
+<div id="emailGateModal" style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.86);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:440px;background:#0f172a;border:1px solid rgba(148,163,184,0.25);border-radius:16px;padding:24px;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+    <h3 style="margin:0 0 8px;font-size:18px;font-weight:800;">Confirme seu e-mail no S.O.S Editor</h3>
+    <p style="margin:0 0 16px;font-size:13px;color:#94a3b8;line-height:1.45;">Informe um e-mail válido para vincular sua conta e o controle de licença/trial da sua instalação.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="gateFullNameInput" type="text" placeholder="Nome completo (opcional)" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:#020617;color:#f8fafc;font-size:13px;" />
+      <input id="gateEmailInput" type="email" required placeholder="seu@email.com" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:#020617;color:#f8fafc;font-size:13px;" />
+      <div id="gateEmailError" style="display:none;color:#f87171;font-size:12px;"></div>
+      <button id="gateEmailSubmitBtn" type="button" style="margin-top:4px;padding:11px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<div id="licenseLockOverlay" style="display:none;position:fixed;inset:0;z-index:9980;background:rgba(2,6,23,0.92);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:540px;background:#0f172a;border:1px solid rgba(248,113,113,0.35);border-radius:18px;padding:26px;color:#f8fafc;box-shadow:0 28px 70px rgba(0,0,0,0.75);">
+    <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fbbf24;margin-bottom:6px;">Prazo de acesso encerrado</div>
+    <h3 style="margin:0 0 10px;font-size:20px;font-weight:800;">Ative um plano para continuar editando e publicando</h3>
+    <p id="licenseLockRetentionInfo" style="margin:0 0 16px;font-size:13px;color:#cbd5e1;line-height:1.5;"></p>
+    <div id="licenseLockPlans" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:16px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input id="licenseKeyInput" type="text" placeholder="Chave de ativação / licença" style="flex:1;min-width:180px;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:#020617;color:#f8fafc;font-size:13px;" />
+      <button id="activateKeyBtn" type="button" style="padding:10px 16px;border-radius:10px;border:0;background:#10b981;color:#022c22;font-weight:800;font-size:13px;cursor:pointer;">Ativar Licença</button>
+    </div>
+    <div id="licenseActivateMsg" style="margin-top:10px;font-size:12px;color:#94a3b8;"></div>
+  </div>
+</div>
+
+
+<div id="sosTopControls" class="sos-top-controls" style="position:fixed;top:8px;right:230px;z-index:9990;">
+  <button id="checkUpdateBtn" type="button" class="sos-ctrl-btn" title="Verificar atualização">Atualizar</button>
+  <span class="sos-theme-wrap" id="sosThemeWrap">
+    <button id="themeToggleBtn" type="button" class="sos-ctrl-btn" title="Selecionar tema">Temas</button>
+    <div id="sosThemeMenu" class="sos-theme-menu" role="menu">
+      <button type="button" class="sos-theme-option" data-theme-value="padrao">
+        <span>Padrão (Transparente)</span>
+        <span class="sos-theme-check"></span>
+      </button>
+      <button type="button" class="sos-theme-option" data-theme-value="carvao-solido">
+        <span>Carvão Sólido</span>
+        <span class="sos-theme-check"></span>
+      </button>
+      <button type="button" class="sos-theme-option" data-theme-value="laranja"><span>Laranja</span><span class="sos-theme-check"></span></button>
+      <button type="button" class="sos-theme-option" data-theme-value="preto"><span>Preto</span><span class="sos-theme-check"></span></button>
+      <button type="button" class="sos-theme-option" data-theme-value="azul-marinho-claro"><span>Azul Marinho Claro</span><span class="sos-theme-check"></span></button>
+    </div>
+  </span>
+</div>
+<div id="sosUpdateModal" role="dialog" aria-modal="true" aria-labelledby="sosUpdateTitle">
+  <div class="sos-update-box">
+    <div class="sos-update-head">
+      <strong id="sosUpdateTitle">Atualização do SOS Editor</strong>
+      <button id="sosUpdateCloseBtn" type="button" class="sos-update-close" aria-label="Fechar">&times;</button>
+    </div>
+    <p id="sosUpdateStatusText" style="margin:0;font-size:13px;color:#cbd5e1;">Pronto para verificar atualizaçóes.</p>
+    <div class="sos-update-actions">
+      <button id="sosUpdateDownloadBtn" type="button" class="sos-ctrl-btn" style="display:none;">Baixar e instalar</button>
+      <button id="sosUpdateOkBtn" type="button" class="sos-ctrl-btn">Fechar</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
