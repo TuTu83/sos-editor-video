@@ -70,7 +70,6 @@ function App() {
       .catch(() => {
         setPlans(fallbackPlans);
       });
-      });
 
     // Fetch Downloads
     fetch(`${API_URL}/api/downloads`)
