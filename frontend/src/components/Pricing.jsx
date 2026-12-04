@@ -20,10 +20,18 @@ const PLAN_META = {
   }
 };
 
-function inferPlanMeta(plan) {
-  const type = (plan?.type || '').toLowerCase();
-  const planName = (plan?.name && String(plan.name).trim()) ? String(plan.name).trim() : (index === 0 ? 'Mensal' : index === 1 ? 'Semestral' : 'Anual');
-  const name = planName.toLowerCase();
+function getPlanName(plan, index) {
+  if (plan && typeof plan.name === 'string' && plan.name.trim()) {
+    return plan.name.trim();
+  }
+  if (index === 0) return 'Mensal';
+  if (index === 1) return 'Semestral';
+  return 'Anual';
+}
+
+function inferPlanMeta(plan, planName) {
+  const type = String(plan?.type || '').toLowerCase();
+  const name = String(planName || '').toLowerCase();
   const months = Number(plan?.duration_months || 0);
 
   if (type === 'annual' || type === 'yearly' || months === 12 || name.includes('anual')) {
@@ -68,9 +76,10 @@ export default function Pricing({ plans, onSelect }) {
 }
 
 function PricingCard({ plan, onSelect, index }) {
-  const meta = inferPlanMeta(plan);
+  const planName = getPlanName(plan, index);
+  const meta = inferPlanMeta(plan, planName);
   const isHighlighted = meta.highlight;
-  const formattedPrice = formatPriceBRL(plan.price);
+  const formattedPrice = formatPriceBRL(plan?.price);
 
   return (
     <motion.div
@@ -92,8 +101,8 @@ function PricingCard({ plan, onSelect, index }) {
         )}
 
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h3 className={`text-xl font-bold ${isHighlighted ? 'text-primary' : 'text-gray-200'}`}>
-            {plan.name}
+          <h3 className={`text-2xl md:text-3xl font-display font-extrabold tracking-tight ${isHighlighted ? 'text-primary' : 'text-white'}`}>
+            {planName}
           </h3>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
             Ativo no App
@@ -146,6 +155,3 @@ function FeatureItem({ text }) {
     </div>
   );
 }
-
-
-
