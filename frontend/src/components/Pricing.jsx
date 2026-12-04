@@ -114,8 +114,8 @@ function PricingCard({ plan, onSelect, index }) {
 
         <div className="space-y-3.5 mb-8">
           <FeatureItem text="Acesso completo ao editor no app" />
-          <FeatureItem text="Ferramentas de corte e edição" />
-          <FeatureItem text="Exportação em alta qualidade" />
+          <FeatureItem text="Ferramentas de corte e publicação na hora online" />
+          <FeatureItem text="Botão de download e publicação online com link público para todos" />
           <FeatureItem text="Sem marca d'água" />
           <FeatureItem text="Atualizações incluídas no período" />
         </div>
@@ -145,3 +145,4 @@ function FeatureItem({ text }) {
     </div>
   );
 }
+
