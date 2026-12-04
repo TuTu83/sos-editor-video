@@ -24,9 +24,9 @@ function getPlanName(plan, index) {
   if (plan && typeof plan.name === 'string' && plan.name.trim()) {
     return plan.name.trim();
   }
-  if (index === 0) return 'Mensal';
-  if (index === 1) return 'Semestral';
-  return 'Anual';
+  if (index === 0) return 'Essencial';
+  if (index === 1) return 'Criador';
+  return 'Pro';
 }
 
 function inferPlanMeta(plan, planName) {
@@ -34,13 +34,13 @@ function inferPlanMeta(plan, planName) {
   const name = String(planName || '').toLowerCase();
   const months = Number(plan?.duration_months || 0);
 
-  if (type === 'annual' || type === 'yearly' || months === 12 || name.includes('anual')) {
+  if (type === 'annual' || type === 'yearly' || months === 12 || name.includes('anual') || name.includes('pro')) {
     return { durationText: '· 12 meses', badge: 'Melhor Custo-Benefício', highlight: true };
   }
-  if (type === 'semiannual' || type === 'half_yearly' || months === 6 || name.includes('semestral')) {
+  if (type === 'semiannual' || type === 'half_yearly' || months === 6 || name.includes('semestral') || name.includes('criador')) {
     return { durationText: '· 6 meses', badge: null, highlight: false };
   }
-  if (type === 'monthly' || months === 1 || name.includes('mensal')) {
+  if (type === 'monthly' || months === 1 || name.includes('mensal') || name.includes('essencial')) {
     return { durationText: '· 1 mês', badge: null, highlight: false };
   }
   return PLAN_META[type] || {
@@ -155,3 +155,4 @@ function FeatureItem({ text }) {
     </div>
   );
 }
+
