@@ -1289,7 +1289,7 @@ function UsersTab({ token }) {
                         className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25 text-xs font-bold">
                         <ExternalLink size={14}/> Abrir
                       </button>
-                      <button onClick={() => deleteUser(u.id, u.email || u.display_name || ('#' + u.id))}
+                      <button onClick={() => deleteUser(u.id, u.email || u.display_name || (''#'' + u.id))}
                         title="Excluir usuário"
                         className="inline-flex items-center justify-center p-2 rounded-lg bg-red-500/15 border border-red-400/30 text-red-300 hover:bg-red-500/25 text-xs font-bold">
                         <Trash2 size={14}/>
@@ -1517,40 +1517,47 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               </div>
             </div>
 
-            {/* 3B) Confirmar Pagamento (RAPIDO Vitalício + form completo) */}
+            {/* 3B) Confirmar Pagamento (Planos 03, 06, 12 meses) */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                 <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">3.2 Pagamento recebido → Confirmar & Liberar</div>
               </div>
               <div className="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-3">
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2.5">
                   <button
-                    onClick={() => onActivateSub(user.id, 3, 3650, 'pix', user.payment_ref || null, 'Pagamento PIX confirmado — Admin')}
-                    className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 font-extrabold text-white shadow-[0_18px_50px_-20px_rgba(217,70,239,.55)] hover:opacity-95">
-                    <CreditCard size={16}/> ✅ Confirmar Pagamento (PIX)
+                    onClick={() => onActivateSub(user.id, 2, 90, 'pix', user.payment_ref || null, 'Pagamento PIX 3 meses — Admin')}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-100 hover:bg-sky-500/30 text-xs font-extrabold">
+                    <CreditCard size={15}/> Confirmar 03 meses (90d)
+                  </button>
+                  <button
+                    onClick={() => onActivateSub(user.id, 2, 180, 'pix', user.payment_ref || null, 'Pagamento PIX 6 meses — Admin')}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-100 hover:bg-indigo-500/30 text-xs font-extrabold">
+                    <CreditCard size={15}/> Confirmar 06 meses (180d)
+                  </button>
+                  <button
+                    onClick={() => onActivateSub(user.id, 2, 365, 'pix', user.payment_ref || null, 'Pagamento PIX 12 meses — Admin')}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-100 hover:bg-emerald-500/30 text-xs font-extrabold">
+                    <CreditCard size={15}/> Confirmar 12 meses (365d)
                   </button>
                 </div>
                 <details className="group rounded-xl border border-white/10 bg-black/20">
                   <summary className="cursor-pointer px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white select-none list-none">
-                    ⚙️ Opções avançadas (outros planos / Stripe / Manual / Cupom)
+                    ⚙️ Opções avançadas (duração / meio de pagamento / referência)
                   </summary>
                   <div className="p-4 pt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Plano</label>
-                      <select value={subPlan} onChange={e => {
-                        const v = parseInt(e.target.value);
-                        setSubPlan(v);
-                        setSubDays(v === 3 ? 3650 : 30);
-                      }} className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white">
-                        <option value={1}>Plano 1 — Gratuito</option>
-                        <option value={2}>Plano 2 — Mensal (30 dias)</option>
-                        <option value={3}>Plano 3 — Padrão Completo</option>
+                      <label className="block text-xs text-slate-400 mb-1">Período</label>
+                      <select value={subDays} onChange={e => setSubDays(parseInt(e.target.value || '90', 10))}
+                        className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white">
+                        <option value={90}>03 meses (90 dias)</option>
+                        <option value={180}>06 meses (180 dias)</option>
+                        <option value={365}>12 meses (365 dias)</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Duração (dias)</label>
+                      <label className="block text-xs text-slate-400 mb-1">Dias customizados</label>
                       <input type="number" min="1" max="3650" value={subDays}
-                        onChange={e => setSubDays(parseInt(e.target.value||'30', 10))}
+                        onChange={e => setSubDays(parseInt(e.target.value || '90', 10))}
                         className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold"/>
                     </div>
                     <div>
@@ -1579,7 +1586,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                       <button
                         onClick={() => onActivateSub(user.id, subPlan, subDays, subProvider, subRef || null, subReason || null)}
                         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-100 hover:bg-sky-500/30 font-extrabold">
-                        <Zap size={16}/> Confirmar Pagamento customizado (Plano {subPlan} · {subDays} dias · {subProvider})
+                        <Zap size={16}/> Confirmar pagamento ({subDays} dias · {subProvider})
                       </button>
                     </div>
                   </div>
@@ -1587,23 +1594,35 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               </div>
             </div>
 
-            {/* 3C) Grants → Liberar temporariamente RÁPIDO + custom */}
+            {/* 3C) Grants → Liberar 03, 06, 12 meses + custom */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                 <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">3.3 Liberar acesso manual (Grant)</div>
               </div>
               <div className="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-3">
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2.5">
                   <button
-                    onClick={() => onCreateGrant(user.id, 30, 'Acesso temporário 30 dias — Admin')}
-                    className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25 font-bold">
-                    <KeyRound size={16}/> ⏱️ Liberar 30 dias (temporário)
+                    onClick={() => onCreateGrant(user.id, 90, 'Grant 03 meses (90 dias) — Admin')}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25 text-xs font-bold">
+                    <KeyRound size={15}/> 03 meses (90d)
                   </button>
                   <button
-                    onClick={() => onCreateGrant(user.id, 3650, 'Acesso liberado manualmente — Admin')}
-                    className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200 hover:bg-fuchsia-500/25 font-bold">
-                    <KeyRound size={16}/> ♾️ Liberar acesso estendido
+                    onClick={() => onCreateGrant(user.id, 180, 'Grant 06 meses (180 dias) — Admin')}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 hover:bg-indigo-500/25 text-xs font-bold">
+                    <KeyRound size={15}/> 06 meses (180d)
                   </button>
+                  <button
+                    onClick={() => onCreateGrant(user.id, 365, 'Grant 12 meses (365 dias) — Admin')}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/25 text-xs font-bold">
+                    <KeyRound size={15}/> 12 meses (365d)
+                  </button>
+                  {onDeleteUser && (
+                    <button
+                      onClick={() => onDeleteUser(user.id, user.email || user.display_name || ('#' + user.id))}
+                      className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-400/30 text-red-200 hover:bg-red-500/25 text-xs font-bold">
+                      <Trash2 size={15}/> Excluir usuário
+                    </button>
+                  )}
                 </div>
                 <details className="group rounded-xl border border-white/10 bg-black/20">
                   <summary className="cursor-pointer px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white select-none list-none">
@@ -1613,7 +1632,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                     <div>
                       <label className="block text-xs text-slate-400 mb-1">Dias de acesso</label>
                       <input type="number" min="1" max="3650" value={grantDays}
-                        onChange={e => setGrantDays(parseInt(e.target.value||'30', 10))}
+                        onChange={e => setGrantDays(parseInt(e.target.value || '90', 10))}
                         className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold"/>
                     </div>
                     <div className="md:col-span-2">
@@ -1877,6 +1896,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
