@@ -1,4 +1,4 @@
-﻿// ===================================================================
+// ===================================================================
 // 0. CARREGAMENTO DE FONTES LOCAIS (PREVIEW & UI)
 // ===================================================================
 function loadLocalFonts() {
@@ -5333,13 +5333,55 @@ if (document.readyState === 'loading') {
           ? payload
           : (payload && (payload.message || payload.status || payload.text)) || "Status de atualiza\u00e7\u00e3o atualizado.";
         statusEl.textContent = text;
-        if (dlBtn && payload && (payload.updateAvailable || payload.state === "available" || /dispon\u00edvel|available/i.test(text))) {
+        if (dlBtn && payload && typeof payload === "object") {
+          const st = payload.state || "";
+          if (st === "downloaded" || /download conclu\u00eddo/i.test(text)) {
+            dlBtn.dataset.mode = "install";
+            dlBtn.disabled = false;
+            dlBtn.textContent = "Instalar agora";
+            dlBtn.style.display = "inline-block";
+          } else if (st === "downloading") {
+            dlBtn.dataset.mode = "downloading";
+            dlBtn.disabled = true;
+            dlBtn.textContent = "Baixando...";
+            dlBtn.style.display = "inline-block";
+          } else if (payload.updateAvailable || st === "available" || /dispon\u00edvel|available/i.test(text)) {
+            dlBtn.dataset.mode = "download";
+            dlBtn.disabled = false;
+            dlBtn.textContent = "Baixar";
+            dlBtn.style.display = "inline-block";
+          }
+        }
+        if (false) {
           dlBtn.style.display = "inline-block";
         }
       });
     }
 
     if (dlBtn && !dlBtn.dataset.bound) {
+      dlBtn.dataset.bound = "1";
+      dlBtn.addEventListener("click", async () => {
+        const mode = dlBtn.dataset.mode || "download";
+        try {
+          if (mode === "install") {
+            dlBtn.disabled = true;
+            dlBtn.textContent = "Instalando...";
+            statusEl.textContent = "Iniciando instala\u00e7\u00e3o...";
+            if (api && typeof api.installUpdate === "function") await api.installUpdate();
+          } else {
+            dlBtn.disabled = true;
+            dlBtn.textContent = "Baixando...";
+            statusEl.textContent = "Baixando atualiza\u00e7\u00e3o...";
+            if (api && typeof api.downloadUpdate === "function") await api.downloadUpdate();
+          }
+        } catch (err) {
+          dlBtn.disabled = false;
+          dlBtn.textContent = mode === "install" ? "Instalar agora" : "Baixar";
+          statusEl.textContent = "Erro: " + (err && err.message ? err.message : String(err));
+        }
+      });
+    }
+    if (false && !dlBtn.dataset.bound) {
       dlBtn.dataset.bound = "1";
       dlBtn.addEventListener("click", async () => {
         statusEl.textContent = "Baixando atualiza\u00e7\u00e3o...";

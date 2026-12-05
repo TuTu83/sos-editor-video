@@ -974,6 +974,13 @@ app.post('/api/admin/access-grants/:id/revoke', authenticateToken, (req, res) =>
             [now, adminId || null, reason || null, id],
             function(updErr) {
                 if (updErr) return res.status(500).json({ error: updErr.message });
+                if (bef.user_id) {
+                    db.run(
+                        `UPDATE users SET subscription_status = 'none', subscription_expires_at = NULL, plan_id = NULL WHERE id = ? AND NOT EXISTS (SELECT 1 FROM admin_access_grants WHERE user_id = ? AND active = 1 AND id != ?)`,
+                        [bef.user_id, bef.user_id, id],
+                        () => {}
+                    );
+                }
                 db.get("SELECT * FROM admin_access_grants WHERE id = ?", [id], (ea, aft) => {
                     logAudit({
                         adminId, action: 'grant.revoke', targetType: 'grant', targetId: id,
@@ -1311,5 +1318,6 @@ module.exports = app;
 // Railway deployment trigger
 
 // Railway deployment trigger
+
 
 
