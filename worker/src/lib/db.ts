@@ -1,4 +1,4 @@
-import type { Env, GrantRow, PlanRow, UserRow, DownloadRow } from '../types';
+﻿import type { Env, GrantRow, PlanRow, UserRow, DownloadRow } from '../types';
 import { addDaysIso, nowIso, parseIsoDate, safeJson, truncateText } from './util';
 
 // =============== Plans ==================
@@ -161,21 +161,26 @@ export const updateUserStatus = async (env: Env, userId: number, patch: Partial<
   return (info.meta.changes || 0) > 0;
 };
 
-export const listUsers = async (env: Env, q: string, page = 1, limit = 50): Promise<{ rows: UserRow[]; total: number }> => {
+export const listUsers = async (env: Env, q: string, page = 1, limit = 50): Promise<{ rows: any[]; total: number }> => {
   const off = Math.max(0, (page - 1)) * limit;
   let where = '';
   const binds: any[] = [];
   if (q && q.trim()) {
     const qq = `%${q.trim()}%`;
-    where = 'WHERE email LIKE ? OR device_id LIKE ? OR display_name LIKE ?';
+    where = 'WHERE u.email LIKE ? OR u.device_id LIKE ? OR u.display_name LIKE ?';
     binds.push(qq, qq, qq);
   }
   const count = await env.SOS_EDITOR_DB.prepare(
-    `SELECT COUNT(*) as c FROM users ${where}`
+    `SELECT COUNT(*) as c FROM users u ${where}`
   ).bind(...binds).first<{ c: number }>();
   const rows = await env.SOS_EDITOR_DB.prepare(
-    `SELECT * FROM users ${where} ORDER BY id DESC LIMIT ? OFFSET ?`
-  ).bind(...binds, limit, off).all<UserRow>();
+    `SELECT u.*,
+      COALESCE((
+        SELECT COUNT(*) FROM videos v
+        WHERE (u.device_id IS NOT NULL AND u.device_id != '' AND v.uploader_device_id = u.device_id)
+      ), 0) AS videos_published_count
+     FROM users u ${where} ORDER BY u.id DESC LIMIT ? OFFSET ?`
+  ).bind(...binds, limit, off).all<any>();
   return { rows: rows.results || [], total: Number(count?.c || 0) };
 };
 
@@ -488,3 +493,4 @@ export const incrementDownloadCount = async (env: Env, os: string): Promise<Down
   if ((info.meta.changes || 0) <= 0) return current;
   return { ...current, count: newCount };
 };
+

@@ -1253,7 +1253,7 @@ function UsersTab({ token }) {
                       {u.email || <span className="text-slate-500 italic">— sem email —</span>}
                     </div>
                     {u.display_name ? <div className="text-xs text-slate-300 truncate max-w-[240px]">{u.display_name}</div> : <div className="text-[11px] text-slate-500 italic truncate max-w-[240px]">— sem nome —</div>}
-     <div className="text-[11px] font-mono text-sky-300 truncate max-w-[240px]">ID: {u.client_code || ('SOS-' + String(u.id).padStart(4, '0'))} · {Number(u.devices_count ?? 1)}/3 PCs</div>
+     <div className="text-[11px] font-mono text-sky-300 truncate max-w-[240px]">ID: {u.client_code || ('SOS-' + String(u.id).padStart(4, '0'))} · Vídeos: {Number(u.videos_published_count ?? 0)}</div>
                   </td>
                   <td className="p-3">
                     {u.device_id
@@ -1284,10 +1284,17 @@ function UsersTab({ token }) {
                     {u.last_seen_at ? fmtDate(u.last_seen_at) : <span className="text-slate-600 italic">— nunca —</span>}
                   </td>
                   <td className="p-3 text-right whitespace-nowrap">
-                    <button onClick={() => openDetail(u)}
-                      className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25 text-xs font-bold">
-                      <ExternalLink size={14}/> Abrir
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <button onClick={() => openDetail(u)}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25 text-xs font-bold">
+                        <ExternalLink size={14}/> Abrir
+                      </button>
+                      <button onClick={() => deleteUser(u.id, u.email || u.display_name || ('#' + u.id))}
+                        title="Excluir usuário"
+                        className="inline-flex items-center justify-center p-2 rounded-lg bg-red-500/15 border border-red-400/30 text-red-300 hover:bg-red-500/25 text-xs font-bold">
+                        <Trash2 size={14}/>
+                      </button>
+                    </div>
                   </td>
                 </tr>
                 );
@@ -1518,9 +1525,9 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               <div className="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-3">
                 <div className="flex flex-wrap gap-3">
                   <button
-                    onClick={() => onActivateSub(user.id, 3, 3650, 'pix', user.payment_ref || null, 'Pagamento PIX Plano Único Vitalício — Admin')}
+                    onClick={() => onActivateSub(user.id, 3, 3650, 'pix', user.payment_ref || null, 'Pagamento PIX confirmado — Admin')}
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 font-extrabold text-white shadow-[0_18px_50px_-20px_rgba(217,70,239,.55)] hover:opacity-95">
-                    <CreditCard size={16}/> ✅ Confirmar Pagamento (Plano Único · Vitalício · 3650 dias · PIX)
+                    <CreditCard size={16}/> ✅ Confirmar Pagamento (PIX)
                   </button>
                 </div>
                 <details className="group rounded-xl border border-white/10 bg-black/20">
@@ -1537,7 +1544,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                       }} className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white">
                         <option value={1}>Plano 1 — Gratuito</option>
                         <option value={2}>Plano 2 — Mensal (30 dias)</option>
-                        <option value={3}>Plano 3 — Vitalício / Plano Único (3650 dias)</option>
+                        <option value={3}>Plano 3 — Padrão Completo</option>
                       </select>
                     </div>
                     <div>
@@ -1593,9 +1600,9 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                     <KeyRound size={16}/> ⏱️ Liberar 30 dias (temporário)
                   </button>
                   <button
-                    onClick={() => onCreateGrant(user.id, 3650, 'Grant vitalício manual — Admin')}
+                    onClick={() => onCreateGrant(user.id, 3650, 'Acesso liberado manualmente — Admin')}
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200 hover:bg-fuchsia-500/25 font-bold">
-                    <KeyRound size={16}/> ♾️ Dar Grant Vitalício (3650 dias)
+                    <KeyRound size={16}/> ♾️ Liberar acesso estendido
                   </button>
                 </div>
                 <details className="group rounded-xl border border-white/10 bg-black/20">
@@ -1604,7 +1611,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                   </summary>
                   <div className="p-4 pt-2 grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Dias (3650 = vitalício)</label>
+                      <label className="block text-xs text-slate-400 mb-1">Dias de acesso</label>
                       <input type="number" min="1" max="3650" value={grantDays}
                         onChange={e => setGrantDays(parseInt(e.target.value||'30', 10))}
                         className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold"/>
@@ -1870,6 +1877,9 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
+
+
 
 
 

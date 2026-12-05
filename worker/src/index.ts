@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+﻿import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import { logger } from 'hono/logger';
@@ -593,6 +593,100 @@ app.put('/api/admin/users/:id/status', requireAdminAuth, async (c) => {
   return c.json({ status: 'success', user: updated, license: buildUserStatus(updated, grant) });
 });
 
+
+// ============== USER REGISTER / SYNC (POST /api/user/register) ==================
+const RegisterUserSchema = z.object({
+  email: z.string().email().max(254),
+  display_name: z.string().max(120).optional().nullable(),
+  device_id: z.string().max(200).optional().nullable(),
+});
+
+app.post('/api/user/register', async (c) => {
+  let body: any;
+  try { body = await c.req.json(); } catch { return jsonError(400, 'Body JSON inválido'); }
+  const parsed = RegisterUserSchema.safeParse(body || {});
+  if (!parsed.success) {
+    return jsonError(400, 'email válido é obrigatório');
+  }
+  const email = parsed.data.email.trim().toLowerCase();
+  const displayName = parsed.data.display_name ? parsed.data.display_name.trim() : null;
+  const rawDeviceId = parsed.data.device_id ? parsed.data.device_id.trim() : '';
+  const deviceId = rawDeviceId || ('web-' + email.replace(/[^a-z0-9._-]/g, '_'));
+  const { ip } = getCtx(c);
+
+  let user = await getUserByEmail(c.env, email);
+  if (!user && rawDeviceId) {
+    user = await getUserByDevice(c.env, rawDeviceId);
+  }
+
+  let created = false;
+  if (!user) {
+    user = await createUserDevice(c.env, {
+      device_id: deviceId,
+      email,
+      display_name: displayName,
+      ip_created: ip,
+    });
+    created = !!user;
+  } else {
+    const patch: any = {};
+    if (email && !user.email) patch.email = email;
+    if (displayName && displayName !== user.display_name) patch.display_name = displayName;
+    if (Object.keys(patch).length) await updateUserStatus(c.env, Number(user.id), patch);
+    await touchUserLastSeen(c.env, Number(user.id));
+    user = await getUserById(c.env, Number(user.id));
+  }
+
+  if (!user) return jsonError(500, 'Falha ao registrar/sincronizar usuário');
+  const grant = await getActiveGrantForUserId(c.env, Number(user.id));
+  const status = buildUserStatus(user, grant);
+  const plan = await getMonthlyPlan(c.env);
+
+  return c.json({
+    status: created ? 'created' : 'synced',
+    code: created ? 201 : 200,
+    user_id: Number(user.id),
+    email: user.email,
+    display_name: user.display_name,
+    device_id: user.device_id,
+    allowed: status.allowed,
+    license: status,
+    plan_monthly_price_brl: plan ? Number(plan.price) : 4.99,
+    plan_monthly: plan,
+    trial_started_at: user.trial_started_at,
+    trial_ends_at: user.trial_ends_at,
+    created_at: user.created_at,
+  }, created ? 201 : 200);
+});
+
+// ============== ADMIN USER DELETE (DELETE /api/admin/users/:id) ==================
+app.delete('/api/admin/users/:id', requireAdminAuth, async (c) => {
+  const id = parseInt(String(c.req.param('id')), 10);
+  if (!id) return jsonError(400, 'user_id inválido');
+  const existing = await getUserById(c.env, id);
+  if (!existing) return jsonError(404, 'Usuário não encontrado');
+
+  let reason: string | null = null;
+  try {
+    const body = await c.req.json();
+    if (body && typeof body.reason === 'string') reason = body.reason;
+  } catch { /* body opcional no DELETE */ }
+
+  const { adminId } = getAdminCtx(c);
+  const { ip, ua } = getCtx(c);
+
+  await c.env.SOS_EDITOR_DB.prepare('DELETE FROM access_grants WHERE user_id = ?').bind(id).run();
+  const delRes = await c.env.SOS_EDITOR_DB.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
+  if (!delRes.success) return jsonError(500, 'Falha ao excluir usuário');
+
+  await logAudit({
+    env: c.env, admin_id: adminId, action: 'user.delete',
+    target_type: 'user', target_id: id, old_value: existing, new_value: null,
+    reason, ip_address: ip, user_agent: ua,
+  });
+
+  return c.json({ status: 'success', deleted_id: id });
+});
 // ============== ADMIN PLANS UPDATE PRICE (AUTORIDADE PREÇO) ==================
 const PlanPatchSchema = z.object({
   name: z.string().max(100).optional(),
@@ -1514,3 +1608,4 @@ app.onError((err, c) => {
 });
 
 export default app;
+
