@@ -1106,7 +1106,26 @@ function UsersTab({ token }) {
       if (r?.status === 'success') { toast('Grant revogado.', 'ok'); fetchList(); openDetail(detail || { id: sel }); return true; }
       throw new Error(r?.error || 'falha');
     } catch (e) { toast('Erro: ' + (e?.message || String(e)), 'err'); return false; }
-  };
+  }
+
+  const deleteUser = async (id, labelText = '') => {
+    const desc = labelText ? ` (${labelText})` : '';
+    if (!confirm(`Excluir permanentemente o usuário #${id}${desc}? Esta ação remove o cadastro e os grants.`)) return false;
+    try {
+      const r = await fetch(`${API_URL}/api/admin/users/${id}`, {
+        method: 'DELETE',
+        headers: authH(token),
+        body: JSON.stringify({ reason: 'Excluído pela lixeira no painel admin' })
+      }).then(r => r.json());
+      if (r?.status === 'success') {
+        toast('Usuário excluído.', 'ok');
+        if (detail && detail.id === id) { setDetail(null); setSel(null); }
+        fetchList();
+        return true;
+      }
+      throw new Error(r?.error || 'Falha ao excluir usuário');
+    } catch (e) { toast(e.message, 'err'); return false; }
+  };;
 
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const safeRows = Array.isArray(rows) ? rows : [];
@@ -1305,7 +1324,7 @@ function UsersTab({ token }) {
   );
 }
 
-function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub, onCreateGrant, onRevokeGrant }) {
+function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub, onCreateGrant, onRevokeGrant, onDeleteUser }) {
   const [grantDays, setGrantDays] = useState(3650);
   const [grantReason, setGrantReason] = useState('Pagamento PIX Plano Único');
   const [subPlan, setSubPlan] = useState(3);

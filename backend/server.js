@@ -803,7 +803,39 @@ app.put('/api/admin/users/:id/status', authenticateToken, (req, res) => {
     });
 });
 
-// ======= ADMIN PLANS (AUTORIDADE DE PREÇO) =======
+// ======= ADMIN PLANS (AUTORIDADE DE PREÇO) =======
+
+app.delete('/api/admin/users/:id', authenticateToken, (req, res) => {
+    const userId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({ status: 'error', error: 'ID de usuário inválido.' });
+    }
+    if (!db) return res.status(503).json({ status: 'error', error: 'Database unavailable' });
+
+    db.get("SELECT id, email, display_name, device_id, status FROM users WHERE id = ?", [userId], (err, userRow) => {
+        if (err) return res.status(500).json({ status: 'error', error: err.message });
+        if (!userRow) return res.status(404).json({ status: 'error', error: 'Usuário não encontrado.' });
+
+        db.serialize(() => {
+            db.run("DELETE FROM admin_access_grants WHERE user_id = ?", [userId], (gErr) => {
+                if (gErr) console.warn('[ADMIN][DELETE_USER][GRANTS_WARN]', gErr.message);
+            });
+            db.run("DELETE FROM users WHERE id = ?", [userId], function (dErr) {
+                if (dErr) return res.status(500).json({ status: 'error', error: dErr.message });
+                writeAuditLog(req, {
+                    adminUserId: req.admin && req.admin.id ? req.admin.id : null,
+                    action: 'user.delete',
+                    targetType: 'user',
+                    targetId: userId,
+                    oldValue: userRow,
+                    newValue: null,
+                    reason: String((req.body && req.body.reason) || 'Excluído via lixeira pelo admin').slice(0, 255)
+                });
+                return res.json({ status: 'success', deleted_id: userId });
+            });
+        });
+    });
+});
 app.put('/api/admin/plans/:id', authenticateToken, (req, res) => {
     if (!db) return res.status(503).json({ error: 'Database unavailable' });
     const id = parseInt(req.params.id, 10);
