@@ -1510,6 +1510,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               <Kv k="Criado em" v={fmtDate(user.created_at)} />
               <Kv k="Último acesso" v={user.last_seen_at ? fmtDate(user.last_seen_at) : <span className="text-slate-500 italic">— nunca registrado —</span>} />
               <Kv k="Nome exibição" v={user.display_name || '—'} />
+              <Kv k="ID do Cliente" v={user.client_code || (user.id ? `SOS-${String(user.id).padStart(4, '0')}` : '—')} mono />
               <Kv k="Origem (estimativa)" v={isTestUserLocal ? `🧪 ${testOriginLocal}` : 'Usuário real (nenhuma evidência de teste)'} />
               {user.payment_provider || user.payment_ref
                 ? <>
