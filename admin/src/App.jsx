@@ -1138,6 +1138,7 @@ function UsersTab({ token }) {
       await deleteUser(uid, `#${uid}`, { skipConfirm: true });
     }
     setSelectedUserIds((prev) => prev.filter((id) => !idsToDelete.includes(id)));
+    if (typeof fetchList === 'function') fetchList();
   };
 const deleteUser = async (id, labelText = '', opts = {}) => {
     const desc = labelText ? ` (${labelText})` : '';
@@ -1246,6 +1247,39 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
       </Card>
 
       <div className="mt-6 bg-dark rounded-2xl border border-white/10 overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-white/[0.02] flex-wrap">
+          <div className="text-xs text-slate-400">
+            {selectionMode
+              ? `Seleção ativa: ${selectedUserIds.length} usuário(s) marcado(s)`
+              : 'Gerenciamento de usuários'}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectionMode((prev) => {
+                  const next = !prev;
+                  if (!next) setSelectedUserIds([]);
+                  return next;
+                });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                selectionMode
+                  ? 'bg-sky-500/25 border-sky-400 text-sky-100'
+                  : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10'
+              }`}>
+              {selectionMode ? 'Cancelar seleção' : 'Selecionar'}
+            </button>
+            {selectionMode && selectedUserIds.length > 1 && (
+              <button
+                type="button"
+                onClick={deleteSelectedUsers}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-red-500/25 border border-red-400/50 text-red-100 hover:bg-red-500/35 text-xs font-extrabold">
+                <Trash2 size={14}/> Excluir selecionados ({selectedUserIds.length})
+              </button>
+            )}
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-white/5 text-slate-400 text-xs uppercase tracking-wider">
@@ -1929,6 +1963,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
