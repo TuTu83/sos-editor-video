@@ -1249,6 +1249,7 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
           <table className="w-full text-sm">
             <thead className="bg-white/5 text-slate-400 text-xs uppercase tracking-wider">
               <tr>
+                <th className="text-center p-3 font-bold w-10"><input type="checkbox" checked={safeRows.length > 0 && safeRows.every((row) => selectedUserIds.includes(row.id))} onChange={() => toggleSelectAllVisible(safeRows)} aria-label="Selecionar todos" className="w-4 h-4 accent-sky-400 cursor-pointer"/></th>
                 <th className="text-left p-3 font-bold w-[72px]">Origem</th>
                 <th className="text-left p-3 font-bold">Email</th>
                 <th className="text-left p-3 font-bold">Device ID</th>
@@ -1264,7 +1265,7 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
             </thead>
             <tbody>
               {safeRows.length === 0 && (
-                <tr><td colSpan={11} className="p-10 text-center text-slate-500">Nenhum usuário encontrado.</td></tr>
+                <tr><td colSpan={13} className="p-10 text-center text-slate-500">Nenhum usuário encontrado.</td></tr>
               )}
               {safeRows.map(u => {
                 const t = isTestUser(u);
@@ -1927,6 +1928,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
