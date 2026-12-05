@@ -1109,6 +1109,7 @@ function UsersTab({ token }) {
   }
 
   const [selectedUserIds, setSelectedUserIds] = useState([]);
+  const [selectionMode, setSelectionMode] = useState(false);
 
   const toggleSelectUser = (id) => {
     setSelectedUserIds((prev) =>
@@ -1128,7 +1129,7 @@ function UsersTab({ token }) {
   };
 
   const deleteSelectedUsers = async () => {
-    if (!selectedUserIds.length) return;
+    if (selectedUserIds.length <= 1) return;
     const idsToDelete = [...selectedUserIds];
     if (!window.confirm(`Excluir ${idsToDelete.length} usuário(s) selecionado(s) permanentemente? Esta ação não pode ser desfeita.`)) {
       return;
@@ -1249,7 +1250,7 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
           <table className="w-full text-sm">
             <thead className="bg-white/5 text-slate-400 text-xs uppercase tracking-wider">
               <tr>
-                <th className="text-center p-3 font-bold w-10"><input type="checkbox" checked={safeRows.length > 0 && safeRows.every((row) => selectedUserIds.includes(row.id))} onChange={() => toggleSelectAllVisible(safeRows)} aria-label="Selecionar todos" className="w-4 h-4 accent-sky-400 cursor-pointer"/></th>
+                {selectionMode && (<th className="text-center p-3 font-bold w-10"><input type="checkbox" checked={safeRows.length > 0 && safeRows.every((row) => selectedUserIds.includes(row.id))} onChange={() => toggleSelectAllVisible(safeRows)} aria-label="Selecionar todos" className="w-4 h-4 accent-sky-400 cursor-pointer"/></th>)}
                 <th className="text-left p-3 font-bold w-[72px]">Origem</th>
                 <th className="text-left p-3 font-bold">Email</th>
                 <th className="text-left p-3 font-bold">Device ID</th>
@@ -1273,7 +1274,7 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
                 const isBlockedRow = u.status === 'blocked' || (u.license && u.license.status === 'blocked');
                 return (
                 <tr key={u.id} className={`border-t border-white/5 hover:bg-white/[0.03] ${t ? 'bg-orange-500/[0.02]' : ''}`}>
-                  <td className="p-3 w-10 text-center"><input type="checkbox" checked={selectedUserIds.includes(u.id)} onChange={() => toggleSelectUser(u.id)} aria-label="Selecionar usuário" className="w-4 h-4 accent-sky-400 cursor-pointer"/></td>
+                  {selectionMode && (<td className="p-3 w-10 text-center"><input type="checkbox" checked={selectedUserIds.includes(u.id)} onChange={() => toggleSelectUser(u.id)} aria-label="Selecionar usuário" className="w-4 h-4 accent-sky-400 cursor-pointer"/></td>)}
                     <td className="p-3 whitespace-nowrap">
                     {t
                       ? <span title={testOriginText(u)} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] uppercase tracking-widest font-bold bg-orange-500/15 border border-orange-400/40 text-orange-300">🧪 Teste</span>
@@ -1928,6 +1929,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
