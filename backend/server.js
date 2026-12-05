@@ -684,25 +684,34 @@ app.get('/api/admin/users', authenticateToken, (req, res) => {
     const where = [];
     const args = [];
     if (statusFilter) {
-        if (statusFilter === 'trial')          { where.push("(subscription_status IS NULL OR subscription_status IN ('none','expired')) AND trial_ends_at IS NOT NULL AND datetime(trial_ends_at) > datetime('now')"); }
-        else if (statusFilter === 'trial_expired') { where.push("(subscription_status IS NULL OR subscription_status IN ('none','expired')) AND trial_ends_at IS NOT NULL AND datetime(trial_ends_at) <= datetime('now')"); }
-        else if (statusFilter === 'active_subscription') { where.push("subscription_status = 'active' AND datetime(subscription_expires_at) > datetime('now')"); }
-        else if (statusFilter === 'expired_subscription') { where.push("subscription_status = 'expired'"); }
-        else if (statusFilter === 'blocked') { where.push("status = 'blocked'"); }
+        if (statusFilter === 'trial')          { where.push("(u.subscription_status IS NULL OR u.subscription_status IN ('none','expired')) AND u.trial_ends_at IS NOT NULL AND datetime(u.trial_ends_at) > datetime('now')"); }
+        else if (statusFilter === 'trial_expired') { where.push("(u.subscription_status IS NULL OR u.subscription_status IN ('none','expired')) AND u.trial_ends_at IS NOT NULL AND datetime(u.trial_ends_at) <= datetime('now')"); }
+        else if (statusFilter === 'active_subscription') { where.push("u.subscription_status = 'active' AND datetime(u.subscription_expires_at) > datetime('now')"); }
+        else if (statusFilter === 'expired_subscription') { where.push("u.subscription_status = 'expired'"); }
+        else if (statusFilter === 'blocked') { where.push("u.status = 'blocked'"); }
     }
     if (q) {
-        where.push("(LOWER(COALESCE(email,'')) LIKE ? OR LOWER(COALESCE(device_id,'')) LIKE ? OR LOWER(COALESCE(display_name,'')) LIKE ?)");
+        where.push("(LOWER(COALESCE(u.email,'')) LIKE ? OR LOWER(COALESCE(u.device_id,'')) LIKE ? OR LOWER(COALESCE(u.display_name,'')) LIKE ?)");
         args.push(`%${q}%`, `%${q}%`, `%${q}%`);
     }
     const whereSql = where.length ? ' WHERE ' + where.join(' AND ') : '';
 
-    db.get(`SELECT COUNT(*) AS cnt FROM users${whereSql}`, args, (errCnt, cntRow) => {
+    db.get(`SELECT COUNT(*) AS cnt FROM users u${whereSql}`, args, (errCnt, cntRow) => {
         if (errCnt) return res.status(500).json({ error: errCnt.message });
         db.all(
-            `SELECT id, device_id, email, display_name, created_at, trial_started_at, trial_ends_at,
-                    status, subscription_status, subscription_expires_at, last_seen_at, plan_id, ip_created
-             FROM users${whereSql}
-             ORDER BY id DESC
+            `SELECT u.id, u.device_id, u.email, u.display_name, u.created_at, u.trial_started_at, u.trial_ends_at,
+                    u.status, u.subscription_status, u.subscription_expires_at, u.last_seen_at, u.plan_id, u.ip_created,
+                    CASE WHEN g.id IS NOT NULL THEN 1 ELSE 0 END AS grant_active,
+                    g.reason AS grant_reason,
+                    g.expires_at AS grant_expires_at
+             FROM users u
+             LEFT JOIN admin_access_grants g ON g.id = (
+               SELECT g2.id FROM admin_access_grants g2
+               WHERE g2.user_id = u.id AND g2.active = 1 AND g2.revoked_at IS NULL AND datetime(g2.expires_at) > datetime('now')
+               ORDER BY g2.id DESC LIMIT 1
+             )
+             ${whereSql}
+             ORDER BY u.id DESC
              LIMIT ? OFFSET ?`,
             args.concat([limit, offset]),
             (err, rows) => {
@@ -803,7 +812,8 @@ app.put('/api/admin/users/:id/status', authenticateToken, (req, res) => {
     });
 });
 
-// ======= ADMIN PLANS (AUTORIDADE DE PREÇO) =======
+// ======= ADMIN PLANS (AUTORIDADE DE PREÇO) =======
+
 
 app.delete('/api/admin/users/:id', authenticateToken, (req, res) => {
     const userId = parseInt(req.params.id, 10);

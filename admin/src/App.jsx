@@ -1853,7 +1853,7 @@ function PlanBadge({ planId, type, user, grants }) {
   const lic = user && user.license && typeof user.license === 'object' ? user.license : null;
   const grantList = Array.isArray(grants) ? grants : [];
   const latestGrant = grantList.find(g => Number(g.active) === 1) || grantList[0] || null;
-  const rawText = [user?.plan_name, lic?.plan_name, latestGrant?.reason, lic?.grant_reason].filter(Boolean).join(' ');
+  const rawText = [user?.plan_name, lic?.plan_name, latestGrant?.reason, lic?.grant_reason, user?.grant_reason].filter(Boolean).join(' ');
   let resolvedLabel = null;
   if (/12\s*meses|365\s*d|pro/i.test(rawText) || p === 3 || type === 'lifetime') resolvedLabel = '12 meses - Pro';
   else if (/6\s*meses|180\s*d|criador/i.test(rawText)) resolvedLabel = '6 meses - Criador';
@@ -1977,6 +1977,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
