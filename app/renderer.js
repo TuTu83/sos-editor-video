@@ -5426,3 +5426,87 @@ if (document.readyState === 'loading') {
     liftButtons();
   }
 })();
+
+
+// [SOS_COMPACT_PUB_DL_START]
+(() => {
+  function syncActionButtons() {
+    const row = document.getElementById("outputActionsRow");
+    const pub = document.getElementById("publishCutBtn");
+    const dl = document.getElementById("downloadBtn");
+    if (!pub || !dl) return;
+
+    const targetRow = row || pub.parentElement;
+    if (targetRow) {
+      targetRow.style.setProperty("display", "flex", "important");
+      targetRow.style.setProperty("flex-direction", "row", "important");
+      targetRow.style.setProperty("align-items", "center", "important");
+      targetRow.style.setProperty("justify-content", "center", "important");
+      targetRow.style.setProperty("flex-wrap", "nowrap", "important");
+      targetRow.style.setProperty("gap", "10px", "important");
+      targetRow.style.setProperty("padding-left", "0px", "important");
+      targetRow.style.setProperty("transform", "none", "important");
+    }
+
+    pub.style.setProperty("display", "inline-flex", "important");
+    pub.style.setProperty("flex-direction", "row", "important");
+    pub.style.setProperty("align-items", "center", "important");
+    pub.style.setProperty("justify-content", "center", "important");
+    pub.style.setProperty("width", "auto", "important");
+    pub.style.setProperty("min-width", "unset", "important");
+    pub.style.setProperty("max-width", "none", "important");
+    pub.style.setProperty("height", "36px", "important");
+    pub.style.setProperty("min-height", "36px", "important");
+    pub.style.setProperty("padding", "0px 14px", "important");
+    pub.style.setProperty("margin", "0px", "important");
+    pub.style.setProperty("transform", "none", "important");
+    pub.style.setProperty("font-size", "13px", "important");
+    pub.style.setProperty("white-space", "nowrap", "important");
+    pub.style.setProperty("box-sizing", "border-box", "important");
+
+    dl.style.setProperty("display", "inline-flex", "important");
+    dl.style.setProperty("flex-direction", "row", "important");
+    dl.style.setProperty("align-items", "center", "important");
+    dl.style.setProperty("justify-content", "center", "important");
+    dl.style.setProperty("width", "auto", "important");
+    dl.style.setProperty("min-width", "unset", "important");
+    dl.style.setProperty("max-width", "none", "important");
+    dl.style.setProperty("height", "36px", "important");
+    dl.style.setProperty("min-height", "36px", "important");
+    dl.style.setProperty("padding", "0px", "important");
+    dl.style.setProperty("margin", "0px", "important");
+    dl.style.setProperty("transform", "none", "important");
+    dl.style.setProperty("font-size", "13px", "important");
+    dl.style.setProperty("white-space", "nowrap", "important");
+    dl.style.setProperty("box-sizing", "border-box", "important");
+
+    const innerBtn = dl.querySelector("button");
+    if (innerBtn) {
+      innerBtn.style.setProperty("display", "inline-flex", "important");
+      innerBtn.style.setProperty("align-items", "center", "important");
+      innerBtn.style.setProperty("justify-content", "center", "important");
+      innerBtn.style.setProperty("width", "100%", "important");
+      innerBtn.style.setProperty("min-width", "unset", "important");
+      innerBtn.style.setProperty("max-width", "none", "important");
+      innerBtn.style.setProperty("height", "100%", "important");
+      innerBtn.style.setProperty("min-height", "100%", "important");
+      innerBtn.style.setProperty("padding", "0px 14px", "important");
+      innerBtn.style.setProperty("margin", "0px", "important");
+      innerBtn.style.setProperty("transform", "none", "important");
+      innerBtn.style.setProperty("font-size", "13px", "important");
+      innerBtn.style.setProperty("white-space", "nowrap", "important");
+      innerBtn.style.setProperty("box-sizing", "border-box", "important");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncActionButtons, { once: true });
+  } else {
+    syncActionButtons();
+  }
+
+  window.addEventListener("load", syncActionButtons);
+  window.addEventListener("resize", syncActionButtons);
+  setInterval(syncActionButtons, 500);
+})();
+// [SOS_COMPACT_PUB_DL_END]
