@@ -1,4 +1,4 @@
-Ôªøconst { app, BrowserWindow, ipcMain, dialog, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, shell } = require('electron');
 
 const { setupUpdater } = require('./updater');
 setupUpdater(() => BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null);
@@ -13,7 +13,7 @@ function logDebug(message) {
     console.log(`[DEBUG] ${message}`);
 }
 
-// CONFIGURA√á√ÉO DO CAMINHO DO FFMPEG E FFPROBE
+// CONFIGURA«√O DO CAMINHO DO FFMPEG E FFPROBE
 const ffmpegPath = path.join(__dirname, 'bin', 'ffmpeg.exe').replace('app.asar', 'app.asar.unpacked');
 const ffprobePath = path.join(__dirname, 'bin', 'ffprobe.exe').replace('app.asar', 'app.asar.unpacked');
 
@@ -47,7 +47,7 @@ if (fs.existsSync(ffmpegPath)) {
              ffmpeg.setFfmpegPath(ffmpegStatic);
         }
     } catch (e) {
-        console.error("FFmpeg n√£o encontrado.");
+        console.error("FFmpeg n„o encontrado.");
     }
 }
 
@@ -64,7 +64,7 @@ function createWindow() {
         width: width,
         height: height,
         icon: path.join(__dirname, 'build', 'icon.ico'),
-        frame: false, // Necess√°rio para transpar√™ncia funcionar corretamente no Windows
+        frame: false, // Necess·rio para transparÍncia funcionar corretamente no Windows
         resizable: false,      
         maximizable: false,    
         minimizable: true,     
@@ -627,7 +627,7 @@ async function insertMemes(baseVideoPath, memes, event) {
 
 ipcMain.handle('generate-thumbnails', async (event, data) => {
     console.log("[DEBUG] generate-thumbnails called with:", data);
-    const { videoPath, count = 20 } = data; // Aumentado para 20 para melhor resolu√ß√£o
+    const { videoPath, count = 20 } = data; // Aumentado para 20 para melhor resoluÁ„o
     
     if (!videoPath || !fs.existsSync(videoPath)) {
         console.error("[DEBUG] Video path not found or invalid:", videoPath);
@@ -655,11 +655,11 @@ ipcMain.handle('generate-thumbnails', async (event, data) => {
         if (data.duration && data.duration > 0) {
             // Calcular timestamps manualmente
             const timestamps = [];
-            // Se o count for muito grande, o FFmpeg pode demorar. 50 √© ok.
+            // Se o count for muito grande, o FFmpeg pode demorar. 50 È ok.
             const realCount = Math.min(count, 50); 
             
             for (let i = 0; i < realCount; i++) {
-                // Distribui uniformemente come√ßando do 0 para alinhar com o in√≠cio do bloco
+                // Distribui uniformemente comeÁando do 0 para alinhar com o inÌcio do bloco
                 // Ex: duration=10, count=5 -> [0, 2, 4, 6, 8]
                 const time = (i * data.duration) / realCount;
                 timestamps.push(time);
@@ -711,7 +711,7 @@ ipcMain.handle('generate-thumbnails', async (event, data) => {
             })
             .on('error', (err) => {
                 console.error("[DEBUG] Thumbnail generation error:", err);
-                resolve([]); // N√£o falhar o app
+                resolve([]); // N„o falhar o app
             })
             .screenshots(screenshotConfig);
     });
@@ -1375,11 +1375,11 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                 const st = (typeof startTime === 'number' && !isNaN(startTime) && startTime >= 0) ? startTime : 0;
                 let et = (typeof endTime === 'number' && !isNaN(endTime) && endTime > 0) ? endTime : 9999;
                 
-                // For√ßa o overlay a aparecer mesmo que t=0
-                // Se o tempo de fim for muito curto, ajusta para garantir visibilidade m√≠nima
+                // ForÁa o overlay a aparecer mesmo que t=0
+                // Se o tempo de fim for muito curto, ajusta para garantir visibilidade mÌnima
                 const safeEt = Math.max(et, st + 0.1);
                 
-                // CORRE√á√ÉO: Se safeEt foi ajustado (porque et era <= st), atualizamos et
+                // CORRE«√O: Se safeEt foi ajustado (porque et era <= st), atualizamos et
                 if (safeEt > et) et = safeEt;
 
                 console.log(`[FFmpeg Overlay] idx=${idx} st=${st} et=${et} safeEt=${safeEt} animIn=${animIn} animOut=${animOut}`);
@@ -1387,11 +1387,11 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                 const inEff = animIn || 'none';
                 const outEff = animOut || 'none';
 
-                // Calcula a dura√ß√£o dispon√≠vel para anima√ß√µes
+                // Calcula a duraÁ„o disponÌvel para animaÁıes
                 const totalOverlayDuration = safeEt - st;
-                // Define a dura√ß√£o da anima√ß√£o dinamicamente:
-                // - Padr√£o: 0.5s
-                // - Se o v√≠deo for curto, usa metade da dura√ß√£o total para evitar sobreposi√ß√£o de entrada/sa√≠da
+                // Define a duraÁ„o da animaÁ„o dinamicamente:
+                // - Padr„o: 0.5s
+                // - Se o vÌdeo for curto, usa metade da duraÁ„o total para evitar sobreposiÁ„o de entrada/saÌda
                 const animDurVal = Math.min(0.5, totalOverlayDuration / 2);
                 const animDur = animDurVal.toFixed(3); // Ensure string with fixed decimals for filter
 
@@ -1408,11 +1408,11 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                         command.input(overlayPath).inputOptions(['-loop 1']);
                         let ovLabel = `${inputIdx}:v`;
 
-                        // Helper para detectar fade (inclui varia√ß√µes com fade no nome ou zoom)
+                        // Helper para detectar fade (inclui variaÁıes com fade no nome ou zoom)
                         const hasFadeIn = inEff.includes('fade') || inEff === 'zoom_in';
                         const hasFadeOut = outEff.includes('fade') || outEff === 'zoom_out';
 
-                        // 1. SEMPRE Aplica formato RGBA para garantir transpar√™ncia correta (crucial para st=0)
+                        // 1. SEMPRE Aplica formato RGBA para garantir transparÍncia correta (crucial para st=0)
                         const fmtLabel = `v_ov_fmt_${idx}`;
                         complexFilters.push({
                             filter: 'format',
@@ -1436,14 +1436,14 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
 
                         // 3. Aplica Fade Out
                         // IMPORTANTE: O fade out deve terminar em safeEt.
-                        // Ent√£o come√ßa em safeEt - animDur.
-                        // Se safeEt for 10.0 e animDur 0.5, fade come√ßa em 9.5 e termina em 10.0 (invis√≠vel).
+                        // Ent„o comeÁa em safeEt - animDur.
+                        // Se safeEt for 10.0 e animDur 0.5, fade comeÁa em 9.5 e termina em 10.0 (invisÌvel).
                         if (hasFadeOut) {
                             const outStart = Math.max(st, safeEt - animDur);
                             const fadeOutLabel = `v_ov_fadeout_${idx}`;
                             // t=out -> fade out (opacidade de 1 para 0)
                             // st -> start time do efeito
-                            // d -> dura√ß√£o
+                            // d -> duraÁ„o
                             complexFilters.push({
                                 filter: 'fade',
                                 options: `t=out:st=${outStart}:d=${animDur}:alpha=1`,
@@ -1453,17 +1453,17 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                             ovLabel = fadeOutLabel;
                         }
 
-                        // 4. L√≥gica de Movimento (Slides) com Easing (Suaviza√ß√£o)
-                        // Usamos smoothstep: S = P*P*(3 - 2*P) onde P √© o progresso linear (0 a 1)
-                        // IMPORTANTE: Para slide de entrada com st=0, precisamos garantir que comece j√° vis√≠vel/movendo
+                        // 4. LÛgica de Movimento (Slides) com Easing (SuavizaÁ„o)
+                        // Usamos smoothstep: S = P*P*(3 - 2*P) onde P È o progresso linear (0 a 1)
+                        // IMPORTANTE: Para slide de entrada com st=0, precisamos garantir que comece j· visÌvel/movendo
                         
                         let xExpr = '0';
                         let yExpr = '0';
                         
-                        // --- ENTRADA (In√≠cio) ---
+                        // --- ENTRADA (InÌcio) ---
                         // Se o efeito de entrada for slide, ele acontece entre st e st+animDur.
                         if (inEff.includes('slide')) {
-                            // Usar strings com decimais fixos para evitar nota√ß√£o cient√≠fica ou imprecis√£o no FFmpeg
+                            // Usar strings com decimais fixos para evitar notaÁ„o cientÌfica ou imprecis„o no FFmpeg
                             const stStr = st.toFixed(3);
                             const animDurStr = parseFloat(animDur).toFixed(3);
 
@@ -1473,8 +1473,8 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                             const S = `(${P}*${P}*(3-2*${P}))`;
 
                             // Usamos lte() para garantir que pegue o intervalo inicial corretamente
-                            // Se t <= st + dur, aplica a anima√ß√£o. Se t > st + dur, fica na posi√ß√£o final (0).
-                            // A visibilidade antes de st √© controlada pelo 'enable'.
+                            // Se t <= st + dur, aplica a animaÁ„o. Se t > st + dur, fica na posiÁ„o final (0).
+                            // A visibilidade antes de st È controlada pelo 'enable'.
                             const cond = `lte(t,${stStr}+${animDurStr})`;
 
                             if (inEff.includes('slide_left')) {
@@ -1492,9 +1492,9 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                             }
                         }
 
-                        // --- SA√çDA (Fim) ---
-                        // A anima√ß√£o de sa√≠da deve TERMINAR em safeEt.
-                        // Ent√£o ela come√ßa em safeEt - animDur.
+                        // --- SAÕDA (Fim) ---
+                        // A animaÁ„o de saÌda deve TERMINAR em safeEt.
+                        // Ent„o ela comeÁa em safeEt - animDur.
                         const slideOutStartVal = Math.max(st, safeEt - parseFloat(animDur));
                         const slideOutStart = slideOutStartVal.toFixed(3);
                         const safeEtStr = safeEt.toFixed(3);
@@ -1505,8 +1505,8 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                             const S = `(${P}*${P}*(3-2*${P}))`;
 
                             // Usamos gte() para garantir que pegue o final.
-                            // Se t >= slideOutStart, aplica anima√ß√£o de sa√≠da.
-                            // Antes disso, mant√©m posi√ß√£o normal (0).
+                            // Se t >= slideOutStart, aplica animaÁ„o de saÌda.
+                            // Antes disso, mantÈm posiÁ„o normal (0).
                             const cond = `gte(t,${slideOutStart})`;
 
                             if (outEff.includes('slide_left')) {
@@ -2108,12 +2108,12 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
                         const stats = fs.statSync(outputPath);
                         logDebug(`Output file created: ${outputPath}, Size: ${stats.size} bytes`);
                         if (stats.size < 100) {
-                            if (event && !event.sender.isDestroyed()) event.sender.send('video-error', 'Erro: O arquivo de v√≠deo gerado est√° vazio.');
+                            if (event && !event.sender.isDestroyed()) event.sender.send('video-error', 'Erro: O arquivo de vÌdeo gerado est· vazio.');
                             reject(new Error("Video generated is empty (0 bytes). Check logs."));
                             return;
                         }
                     } else {
-                         if (event && !event.sender.isDestroyed()) event.sender.send('video-error', 'Erro: O arquivo de v√≠deo n√£o foi criado.');
+                         if (event && !event.sender.isDestroyed()) event.sender.send('video-error', 'Erro: O arquivo de vÌdeo n„o foi criado.');
                          reject(new Error("Video file was not created."));
                          return;
                     }
@@ -2138,7 +2138,7 @@ ipcMain.handle('cropAndCutVideo', async (event, data) => {
     } catch (err) {
         console.error('CRITICAL SYNC ERROR in cropAndCutVideo:', err);
         if (event && !event.sender.isDestroyed()) {
-            event.sender.send('video-error', `Erro cr√≠tico na prepara√ß√£o: ${err.message}`);
+            event.sender.send('video-error', `Erro crÌtico na preparaÁ„o: ${err.message}`);
         }
         throw err;
     }
@@ -2149,22 +2149,15 @@ const filePath = String(payload.filePath || '').trim();
 const title = String(payload.title || '').trim() || ('Video ' + new Date().toISOString().slice(0, 19));
 const apiBase = String(payload.apiBase || 'https://api.soseditor.com.br').replace(/\/+$/, '');
 
+console.log('[PUBLISH-VIDEO] Iniciando fluxo presigned:', { filePath, title, apiBase });
+
 if (!filePath || !fs.existsSync(filePath)) {
-    return { ok: false, error: 'Arquivo de v√≠deo cortado n√£o encontrado para publica√ß√£o.' };
+    return { ok: false, error: 'Arquivo de vÌdeo cortado n„o encontrado para publicaÁ„o.' };
 }
 
 const stat = fs.statSync(filePath);
 if (!stat.size || stat.size <= 0) {
-    return { ok: false, error: 'Arquivo de v√≠deo est√° vazio.' };
-}
-
-const maxFormBytes = 80 * 1024 * 1024;
-if (stat.size > maxFormBytes) {
-    const sizeMb = Math.round(stat.size / (1024 * 1024));
-    return {
-        ok: false,
-        error: 'Arquivo (' + sizeMb + ' MB) excede o limite de 80 MB para envio direto via /api/videos/upload.'
-    };
+    return { ok: false, error: 'Arquivo de vÌdeo est· vazio.' };
 }
 
 const ext = (path.extname(filePath).replace(/^\./, '') || 'mp4').toLowerCase();
@@ -2178,65 +2171,97 @@ const mimeMap = {
 const mimeType = mimeMap[ext] || 'video/mp4';
 const fileName = path.basename(filePath);
 
-try {
-    const buffer = await fs.promises.readFile(filePath);
-    const form = new FormData();
-    const blob = new Blob([buffer], { type: mimeType });
-    form.append('file', blob, fileName);
-    form.append('video', blob, fileName);
-    form.append('title', title);
+const parseJsonSafe = (text) => {
+    try { return text ? JSON.parse(text) : {}; } catch (_) { return { raw: text }; }
+};
 
-    const response = await fetch(apiBase + '/api/videos/upload', {
-        method: 'POST',
-        body: form
-    });
-
-    const rawText = await response.text();
-    let data = {};
-    try {
-        data = rawText ? JSON.parse(rawText) : {};
-    } catch (_) {
-        data = { raw: rawText };
-    }
-
-    if (!response.ok) {
-        return {
-            ok: false,
-            error: data.error || data.message || ('Falha no upload (HTTP ' + response.status + ').')
-        };
-    }
-
+const formatResult = (data, fallbackTitle) => {
     const publicUrl = data.url || data.storage_url || data.public_url || (data.data && (data.data.url || data.data.storage_url)) || '';
     const videoId = data.video_id || data.id || (data.data && data.data.id) || '';
-
     if (!publicUrl || !String(publicUrl).startsWith('http')) {
-        return {
-            ok: false,
-            error: 'Servidor respondeu sem URL p√∫blica v√°lida do CDN.'
-        };
+        return { ok: false, error: 'Servidor respondeu sem URL p˙blica v·lida do CDN.' };
     }
-
     return {
         ok: true,
         url: publicUrl,
         video_id: videoId,
-        title: data.title || title,
+        title: data.title || fallbackTitle,
         created_at: data.created_at || new Date().toISOString()
     };
+};
+
+try {
+    const buffer = await fs.promises.readFile(filePath);
+
+    const initRes = await fetch(apiBase + '/api/videos/init-upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            filename: fileName,
+            size_bytes: stat.size,
+            mime_type: mimeType,
+            title
+        })
+    });
+    const initData = parseJsonSafe(await initRes.text());
+    if (!initRes.ok) {
+        return {
+            ok: false,
+            error: initData.error || initData.message || ('Falha ao iniciar upload (HTTP ' + initRes.status + ').')
+        };
+    }
+
+    const presignedUrl = initData.presigned_url || initData.upload_url || (initData.data && (initData.data.presigned_url || initData.data.upload_url)) || '';
+    const videoId = initData.video_id || initData.id || (initData.data && initData.data.id) || '';
+    const r2Key = initData.r2_key || (initData.data && initData.data.r2_key) || '';
+
+    if (!presignedUrl) {
+        return { ok: false, error: 'Servidor n„o retornou URL prÈ-assinada para upload direto.' };
+    }
+
+    const putRes = await fetch(presignedUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': mimeType },
+        body: buffer
+    });
+    if (!putRes.ok) {
+        return { ok: false, error: 'Falha no envio direto ao storage (HTTP ' + putRes.status + ').' };
+    }
+
+    const confirmRes = await fetch(apiBase + '/api/videos/confirm-upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            video_id: videoId,
+            r2_key: r2Key,
+            title,
+            original_filename: fileName,
+            size_bytes: stat.size,
+            mime_type: mimeType
+        })
+    });
+    const confirmData = parseJsonSafe(await confirmRes.text());
+    if (!confirmRes.ok) {
+        return {
+            ok: false,
+            error: confirmData.error || confirmData.message || ('Falha ao confirmar upload (HTTP ' + confirmRes.status + ').')
+        };
+    }
+
+    return formatResult(confirmData, title);
 } catch (err) {
     return {
         ok: false,
-        error: err && err.message ? err.message : 'Erro de rede ao publicar v√≠deo.'
+        error: err && err.message ? err.message : 'Erro de rede ao publicar vÌdeo.'
     };
 }
 });
-
 function openUrlInExternalBrowser(rawUrl) {
 try {
     const trimmed = String(rawUrl || '').trim();
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-        return { ok: false, error: 'Protocolo n√£o permitido.' };
+        return { ok: false, error: 'Protocolo n„o permitido.' };
     }
     shell.openExternal(parsed.href);
     return { ok: true };
@@ -2288,4 +2313,3 @@ ipcMain.handle('activate-license-key', async (_event, payload = {}) => {
 ipcMain.handle('open-external', async (_event, targetUrl) => {
 return openUrlInExternalBrowser(targetUrl);
 });
-

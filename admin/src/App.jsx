@@ -583,9 +583,9 @@ function SettingsTab({ token }) {
         </Card>
         <Card title="3 Planos (Mensal, Semestral e Anual)" icon={<CreditCard size={20} className="text-fuchsia-400"/>}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {renderPlanCard('monthly', 'Mensal', '1 mês', 'bg-sky-500/15 text-sky-300 border-sky-400/30')}
-            {renderPlanCard('semiannual', 'Semestral', '6 meses', 'bg-amber-500/15 text-amber-300 border-amber-400/30')}
-            {renderPlanCard('annual', 'Anual', '12 meses', 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30')}
+            {renderPlanCard('monthly', 'Essencial', '1 mês', 'bg-sky-500/15 text-sky-300 border-sky-400/30')}
+            {renderPlanCard('semiannual', 'Criador', '6 meses', 'bg-amber-500/15 text-amber-300 border-amber-400/30')}
+            {renderPlanCard('annual', 'Pro', '12 meses', 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30')}
           </div>
           <div className="mt-4">
             <label className="block text-xs text-slate-400 mb-1">Chave PIX base</label>
@@ -756,15 +756,15 @@ function PlansTab({ token }) {
 
     const monthly = pickPlan(
       p => Number(p?.id) === 2 || ['monthly', 'mensal'].includes(String(p?.type || p?.slug || '').toLowerCase()),
-      { id: 2, type: 'monthly', name: 'Mensal', price: 4.99, active: 1, durationLabel: '1 mês' }
+      { id: 2, type: 'monthly', name: 'Essencial', price: 4.99, active: 1, durationLabel: '1 mês' }
     );
     const semiannual = pickPlan(
       p => Number(p?.id) === 3 || ['semiannual', 'semestral'].includes(String(p?.type || p?.slug || '').toLowerCase()),
-      { id: 3, type: 'semiannual', name: 'Semestral', price: 25.90, active: 1, durationLabel: '6 meses' }
+      { id: 3, type: 'semiannual', name: 'Criador', price: 25.90, active: 1, durationLabel: '6 meses' }
     );
     const annual = pickPlan(
       p => Number(p?.id) === 4 || ['annual', 'yearly', 'anual'].includes(String(p?.type || p?.slug || '').toLowerCase()),
-      { id: 4, type: 'annual', name: 'Anual', price: 39.90, active: 1, durationLabel: '12 meses' }
+      { id: 4, type: 'annual', name: 'Pro', price: 39.90, active: 1, durationLabel: '12 meses' }
     );
 
     return [
@@ -819,10 +819,10 @@ function PlansTab({ token }) {
           const isMonthly = idx === 0;
           const isSemiannual = idx === 1;
           const badge = isMonthly
-            ? { label: 'MENSAL · 1 MÊS', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30', iconCls: 'text-sky-400' }
+            ? { label: 'ESSENCIAL · 1 MÊS', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30', iconCls: 'text-sky-400' }
             : isSemiannual
-              ? { label: 'SEMESTRAL · 6 MESES', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30', iconCls: 'text-amber-400' }
-              : { label: 'ANUAL · 12 MESES', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30', iconCls: 'text-emerald-400' };
+              ? { label: 'CRIADOR · 6 MESES', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30', iconCls: 'text-amber-400' }
+              : { label: 'PRO · 12 MESES', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30', iconCls: 'text-emerald-400' };
 
           return (
             <div key={p.id || idx} className="bg-dark rounded-2xl border border-white/10 p-6 flex flex-col justify-between h-full">
@@ -1208,6 +1208,8 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
   const trialCell = (u) => {
     try {
       const lic = u.license && typeof u.license === 'object' ? u.license : null;
+      const hasActivePlan = Boolean(u.plan_id || u.plan_name || u.subscription_status === 'active' || (lic && (lic.status === 'subscription_active' || Number(lic.grant_active) === 1 || lic.plan_name)));
+      if (hasActivePlan) return <span className="text-slate-400 text-xs font-mono">----</span>;
       const days = Number(lic?.trial_days_left || 0) || (u.trial_ends_at ? daysBetweenIso(new Date().toISOString(), u.trial_ends_at) : 0);
       if ((lic && lic.status === 'trial') || (u.trial_ends_at && days > 0)) {
         return <span className="inline-flex items-center gap-1 text-sky-300 text-xs font-bold"><Clock size={12}/> Sim · {days}d</span>;
@@ -1337,7 +1339,7 @@ const deleteUser = async (id, labelText = '', opts = {}) => {
                     }
                   </td>
                   <td className="p-3 whitespace-nowrap">
-                    <PlanBadge planId={u.plan_id} type={null}/>
+                    <PlanBadge planId={u.plan_id} type={null} user={u}/>
                   </td>
                   <td className="p-3 whitespace-nowrap">
                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-[10.5px] tracking-widest uppercase font-bold border ${st.cls}`}>{st.text}</span>
@@ -1534,7 +1536,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               </div>
               <div>
                 <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">Plano</div>
-                <PlanBadge planId={user.plan_id} type={null}/>
+                <PlanBadge planId={user.plan_id} type={null} user={user} grants={grants}/>
               </div>
               <div>
                 <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">Tipo de Acesso</div>
@@ -1542,11 +1544,14 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               </div>
               <div>
                 <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">Trial</div>
-                {trialDaysLocal > 0
-                  ? <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500/15 border border-sky-400/30 text-sky-200"><Clock size={12}/> Sim · restam {trialDaysLocal} dias</span>
-                  : (user.trial_ends_at && trialDaysLocal <= 0
-                      ? <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-400/30 text-amber-200"><AlertTriangle size={12}/> Expirou</span>
-                      : <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-500/15 border border-slate-400/30 text-slate-300">Não utilizado / sem trial</span>
+                {(user.plan_id || user.plan_name || user.subscription_status === 'active' || activeGrant)
+                  ? <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-slate-500/15 border border-slate-400/30 text-slate-300">----</span>
+                  : (trialDaysLocal > 0
+                      ? <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500/15 border border-sky-400/30 text-sky-200"><Clock size={12}/> Sim · restam {trialDaysLocal} dias</span>
+                      : (user.trial_ends_at && trialDaysLocal <= 0
+                          ? <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-400/30 text-amber-200"><AlertTriangle size={12}/> Expirou</span>
+                          : <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-500/15 border border-slate-400/30 text-slate-300">Não utilizado / sem trial</span>
+                        )
                     )
                 }
               </div>
@@ -1585,7 +1590,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               </div>
             </div>
 
-            {/* 3B) Confirmar Pagamento (Planos 03, 06, 12 meses) */}
+            {/* 3B) Confirmar Pagamento (Planos 01, 06, 12 meses) */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                 <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">3.2 Pagamento recebido → Confirmar & Liberar</div>
@@ -1593,19 +1598,19 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               <div className="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-3">
                 <div className="flex flex-wrap gap-2.5">
                   <button
-                    onClick={() => onActivateSub(user.id, 2, 90, 'pix', user.payment_ref || null, 'Pagamento PIX 3 meses — Admin')}
+                    onClick={() => onActivateSub(user.id, 2, 30, 'pix', user.payment_ref || null, 'Pagamento PIX Essencial 1 mês — Admin')}
                     className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-100 hover:bg-sky-500/30 text-xs font-extrabold">
-                    <CreditCard size={15}/> Confirmar 03 meses (90d)
+                    <CreditCard size={15}/> Confirmar Essencial 01 mês (30d)
                   </button>
                   <button
                     onClick={() => onActivateSub(user.id, 2, 180, 'pix', user.payment_ref || null, 'Pagamento PIX 6 meses — Admin')}
                     className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-100 hover:bg-indigo-500/30 text-xs font-extrabold">
-                    <CreditCard size={15}/> Confirmar 06 meses (180d)
+                    <CreditCard size={15}/> Confirmar Criador 06 meses (180d)
                   </button>
                   <button
                     onClick={() => onActivateSub(user.id, 2, 365, 'pix', user.payment_ref || null, 'Pagamento PIX 12 meses — Admin')}
                     className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-100 hover:bg-emerald-500/30 text-xs font-extrabold">
-                    <CreditCard size={15}/> Confirmar 12 meses (365d)
+                    <CreditCard size={15}/> Confirmar Pro 12 meses (365d)
                   </button>
                 </div>
                 <details className="group rounded-xl border border-white/10 bg-black/20">
@@ -1615,9 +1620,9 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                   <div className="p-4 pt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs text-slate-400 mb-1">Período</label>
-                      <select value={subDays} onChange={e => setSubDays(parseInt(e.target.value || '90', 10))}
+                      <select value={subDays} onChange={e => setSubDays(parseInt(e.target.value || '30', 10))}
                         className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white">
-                        <option value={90}>03 meses (90 dias)</option>
+                        <option value={30}>Essencial · 01 mês (30 dias)</option>
                         <option value={180}>06 meses (180 dias)</option>
                         <option value={365}>12 meses (365 dias)</option>
                       </select>
@@ -1625,7 +1630,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                     <div>
                       <label className="block text-xs text-slate-400 mb-1">Dias customizados</label>
                       <input type="number" min="1" max="3650" value={subDays}
-                        onChange={e => setSubDays(parseInt(e.target.value || '90', 10))}
+                        onChange={e => setSubDays(parseInt(e.target.value || '30', 10))}
                         className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold"/>
                     </div>
                     <div>
@@ -1662,7 +1667,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               </div>
             </div>
 
-            {/* 3C) Grants → Liberar 03, 06, 12 meses + custom */}
+            {/* 3C) Grants → Liberar 01, 06, 12 meses + custom */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                 <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">3.3 Liberar acesso manual (Grant)</div>
@@ -1670,19 +1675,19 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
               <div className="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-3">
                 <div className="flex flex-wrap gap-2.5">
                   <button
-                    onClick={() => onCreateGrant(user.id, 90, 'Grant 03 meses (90 dias) — Admin')}
+                    onClick={() => onCreateGrant(user.id, 30, 'Grant Essencial 01 mês (30 dias) — Admin')}
                     className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25 text-xs font-bold">
-                    <KeyRound size={15}/> 03 meses (90d)
+                    <KeyRound size={15}/> Essencial 01 mês (30d)
                   </button>
                   <button
                     onClick={() => onCreateGrant(user.id, 180, 'Grant 06 meses (180 dias) — Admin')}
                     className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 hover:bg-indigo-500/25 text-xs font-bold">
-                    <KeyRound size={15}/> 06 meses (180d)
+                    <KeyRound size={15}/> Criador 06 meses (180d)
                   </button>
                   <button
                     onClick={() => onCreateGrant(user.id, 365, 'Grant 12 meses (365 dias) — Admin')}
                     className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/25 text-xs font-bold">
-                    <KeyRound size={15}/> 12 meses (365d)
+                    <KeyRound size={15}/> Pro 12 meses (365d)
                   </button>
                   {onDeleteUser && (
                     <button
@@ -1700,7 +1705,7 @@ function UserDetailDrawer({ user, grants, onClose, onChangeStatus, onActivateSub
                     <div>
                       <label className="block text-xs text-slate-400 mb-1">Dias de acesso</label>
                       <input type="number" min="1" max="3650" value={grantDays}
-                        onChange={e => setGrantDays(parseInt(e.target.value || '90', 10))}
+                        onChange={e => setGrantDays(parseInt(e.target.value || '30', 10))}
                         className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-white font-bold"/>
                     </div>
                     <div className="md:col-span-2">
@@ -1843,14 +1848,22 @@ function OSIcon({ os }) {
   if (s === 'android' || s.startsWith('ios') || s === 'iphone' || s === 'ipad') return <Smartphone size={22} className="text-fuchsia-400"/>;
   return <Download size={22} className="text-slate-400"/>;
 }
-function PlanBadge({ planId, type }) {
+function PlanBadge({ planId, type, user, grants }) {
   const p = Number(planId);
-  if (p === 1 || type === 'free')
-    return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] tracking-widest uppercase font-bold bg-sky-500/15 border border-sky-400/30 text-sky-300">Gratuito</span>;
-  if (p === 2 || type === 'monthly')
-    return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] tracking-widest uppercase font-bold bg-amber-500/15 border border-amber-400/30 text-amber-300">Mensal</span>;
-  if (p === 3 || type === 'lifetime')
-    return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] tracking-widest uppercase font-bold bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200">Plano Único Vitalício</span>;
+  const lic = user && user.license && typeof user.license === 'object' ? user.license : null;
+  const grantList = Array.isArray(grants) ? grants : [];
+  const latestGrant = grantList.find(g => Number(g.active) === 1) || grantList[0] || null;
+  const rawText = [user?.plan_name, lic?.plan_name, latestGrant?.reason, lic?.grant_reason, user?.grant_reason].filter(Boolean).join(' ');
+  let resolvedLabel = null;
+  if (/12\s*meses|365\s*d|pro/i.test(rawText) || p === 3 || type === 'lifetime') resolvedLabel = '12 meses - Pro';
+  else if (/6\s*meses|180\s*d|criador/i.test(rawText)) resolvedLabel = '6 meses - Criador';
+  else if (/1\s*m[eê]s|01\s*m[eê]s|30\s*d|essencial|mensal/i.test(rawText) || p === 2 || type === 'monthly') resolvedLabel = '1 mês - Essencial';
+  else if (user?.plan_name || lic?.plan_name) resolvedLabel = String(user?.plan_name || lic?.plan_name);
+  else if (p === 1 || type === 'free') resolvedLabel = 'Gratuito';
+  if (resolvedLabel) {
+    const cls = /Pro/i.test(resolvedLabel) ? 'bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-200' : (/Criador/i.test(resolvedLabel) ? 'bg-indigo-500/15 border-indigo-400/30 text-indigo-200' : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300');
+    return <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] tracking-wider font-bold border ${cls}`}>{resolvedLabel}</span>;
+  }
   return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] tracking-widest uppercase font-bold bg-slate-500/15 border border-slate-400/30 text-slate-300">Nenhum</span>;
 }
 function LicenseBadge({ license, trialEndsAt, big }) {
@@ -1964,6 +1977,9 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
+
+
 
 
 
