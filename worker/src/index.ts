@@ -675,7 +675,15 @@ app.delete('/api/admin/users/:id', requireAdminAuth, async (c) => {
   const { adminId } = getAdminCtx(c);
   const { ip, ua } = getCtx(c);
 
-  await c.env.SOS_EDITOR_DB.prepare('DELETE FROM access_grants WHERE user_id = ?').bind(id).run();
+  for (const sql of [
+    'DELETE FROM admin_access_grants WHERE user_id = ?',
+    'DELETE FROM user_devices WHERE user_id = ?',
+    'DELETE FROM subscriptions WHERE user_id = ?',
+  ]) {
+    try {
+      await c.env.SOS_EDITOR_DB.prepare(sql).bind(id).run();
+    } catch { /* ignora tabela opcional ausente */ }
+  }
   const delRes = await c.env.SOS_EDITOR_DB.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
   if (!delRes.success) return jsonError(500, 'Falha ao excluir usuário');
 
@@ -1608,4 +1616,5 @@ app.onError((err, c) => {
 });
 
 export default app;
+
 

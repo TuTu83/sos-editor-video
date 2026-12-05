@@ -1108,7 +1108,37 @@ function UsersTab({ token }) {
     } catch (e) { toast('Erro: ' + (e?.message || String(e)), 'err'); return false; }
   }
 
-  const deleteUser = async (id, labelText = '') => {
+  const [selectedUserIds, setSelectedUserIds] = useState([]);
+
+  const toggleSelectUser = (id) => {
+    setSelectedUserIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllVisible = (rows) => {
+    const visibleIds = (rows || []).map((r) => r.id).filter(Boolean);
+    if (!visibleIds.length) return;
+    const allSelected = visibleIds.every((id) => selectedUserIds.includes(id));
+    if (allSelected) {
+      setSelectedUserIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setSelectedUserIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  };
+
+  const deleteSelectedUsers = async () => {
+    if (!selectedUserIds.length) return;
+    const idsToDelete = [...selectedUserIds];
+    if (!window.confirm(`Excluir ${idsToDelete.length} usuário(s) selecionado(s) permanentemente? Esta ação não pode ser desfeita.`)) {
+      return;
+    }
+    for (const uid of idsToDelete) {
+      await deleteUser(uid, `#${uid}`, { skipConfirm: true });
+    }
+    setSelectedUserIds((prev) => prev.filter((id) => !idsToDelete.includes(id)));
+  };
+const deleteUser = async (id, labelText = '', opts = {}) => {
     const desc = labelText ? ` (${labelText})` : '';
     if (!confirm(`Excluir permanentemente o usuário #${id}${desc}? Esta ação remove o cadastro e os grants.`)) return false;
     try {
@@ -1242,7 +1272,8 @@ function UsersTab({ token }) {
                 const isBlockedRow = u.status === 'blocked' || (u.license && u.license.status === 'blocked');
                 return (
                 <tr key={u.id} className={`border-t border-white/5 hover:bg-white/[0.03] ${t ? 'bg-orange-500/[0.02]' : ''}`}>
-                  <td className="p-3 whitespace-nowrap">
+                  <td className="p-3 w-10 text-center"><input type="checkbox" checked={selectedUserIds.includes(u.id)} onChange={() => toggleSelectUser(u.id)} aria-label="Selecionar usuário" className="w-4 h-4 accent-sky-400 cursor-pointer"/></td>
+                    <td className="p-3 whitespace-nowrap">
                     {t
                       ? <span title={testOriginText(u)} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] uppercase tracking-widest font-bold bg-orange-500/15 border border-orange-400/40 text-orange-300">🧪 Teste</span>
                       : <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] uppercase tracking-widest font-bold bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">👤 Usuário</span>
@@ -1896,6 +1927,7 @@ function AdminPixQrPreview({ pixKey }) {
     </div>
   );
 }
+
 
 
 
