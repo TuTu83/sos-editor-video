@@ -801,6 +801,18 @@ app.post('/api/admin/access-grants', requireAdminAuth, async (c) => {
     user_id: Number((p.data as any).user_id), admin_id: adminId, expires_at,
     reason: (p.data as any).reason || null,
   });
+  const grantDays = Number((p.data as any).days || 0);
+  const reasonStr = String((p.data as any).reason || '');
+  const inferredPlanId =
+    Number((p.data as any).plan_id) ||
+    (grantDays >= 300 || /365\s*dias|12\s*meses|anual|\bpro\b/i.test(reasonStr) ? 4 :
+     grantDays >= 150 || /180\s*dias|0?6\s*meses|semestral|criador/i.test(reasonStr) ? 3 :
+     grantDays > 0 || /30\s*dias|1\s*m[e?]s|mensal|essencial/i.test(reasonStr) ? 2 : null);
+  if (inferredPlanId) {
+    await c.env.SOS_EDITOR_DB.prepare(
+      'UPDATE users SET plan_id = ? WHERE id = ?'
+    ).bind(inferredPlanId, Number((p.data as any).user_id)).run();
+  }
   if (!res) return jsonError(500, 'Falha ao criar grant');
   const grant = await getGrantById(c.env, Number(res.id));
   await logAudit({

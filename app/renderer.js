@@ -4984,9 +4984,19 @@ function renderBillingUi(status) {
 
         if (status.mode === 'licensed') {
             topBar.style.display = 'flex';
+            topBar.style.alignItems = 'center';
+            topBar.style.flexWrap = 'wrap';
+            topBar.style.gap = '10px';
+            if (plansEl) {
+                plansEl.style.display = 'none';
+                plansEl.innerHTML = '';
+            }
             const activePlanLabel = status.planName || (status.plan && status.plan.name) || 'Plano Ativo';
-            const validLabel = status.expiresAt ? 'Validade até ' + formatValidityDate(status.expiresAt) : 'Ativo';
-            summaryEl.textContent = 'Plano assinado: ' + activePlanLabel + ' · ' + validLabel;
+            summaryEl.style.fontSize = '15px';
+            summaryEl.style.fontWeight = '800';
+            summaryEl.style.color = '#86efac';
+            summaryEl.style.lineHeight = '1.35';
+            summaryEl.textContent = 'Plano: ' + activePlanLabel;
         } else if (status.mode === 'trial') {
             topBar.style.display = 'flex';
             topBar.style.alignItems = 'center';
@@ -5426,3 +5436,24 @@ if (document.readyState === 'loading') {
     liftButtons();
   }
 })();
+
+
+setInterval(() => {
+    try {
+        if (document.visibilityState === 'visible' && typeof refreshLicenseAndBillingUi === 'function') {
+            refreshLicenseAndBillingUi();
+        } else if (document.visibilityState === 'visible' && typeof evaluateLicenseAtStartup === 'function' && typeof renderBillingUi === 'function') {
+            evaluateLicenseAtStartup().then(renderBillingUi).catch(() => {});
+        }
+    } catch (_) {}
+}, 30000);
+
+window.addEventListener('focus', () => {
+    try {
+        if (typeof refreshLicenseAndBillingUi === 'function') {
+            refreshLicenseAndBillingUi();
+        } else if (typeof evaluateLicenseAtStartup === 'function' && typeof renderBillingUi === 'function') {
+            evaluateLicenseAtStartup().then(renderBillingUi).catch(() => {});
+        }
+    } catch (_) {}
+});
